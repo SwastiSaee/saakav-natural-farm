@@ -105,6 +105,7 @@ Vercel's free plan does not allow commercial use, so the plan is **Netlify** (it
 ### Where it lives now (trial copy)
 - Site: https://saakav-natural-farm.netlify.app on Saee's Netlify team (free plan). Code runs in US East (Ohio); the free plan can't move it to Mumbai.
 - Database: Supabase project `saakav-natural-farm` (organisation "Sākav Natural Farm", free plan), East US (Ohio), next to the site's code. The public Data API is switched off; the site connects directly through the transaction pooler.
+- Code: private GitHub repository `SwastiSaee/saakav-natural-farm` (branch `main`). Netlify is not connected to it, so pushing does not publish anything.
 - Publish from this folder with `BROWSER=none npx netlify-cli deploy --prod`.
 - The trial copy tells search engines not to list it (`X-Robots-Tag: noindex`) until real Razorpay keys are added.
 
