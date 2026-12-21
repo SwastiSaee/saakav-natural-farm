@@ -6,6 +6,7 @@
       <div class="brand-name small">Sākav Natural Farm</div>
       <p class="muted" data-edit="footer.tagline">A bridge that connects people to the soil, the city to the village, and souls to each other.</p>
       <p><a href="mailto:<%= contactEmail %>"><%= contactEmail %></a></p>
+      <% if (locals.fssaiNo) { %><p class="fssai"><span class="fssai-mark">FSSAI</span> Registered food business · No. <%= fssaiNo %></p><% } %>
     </div>
     <nav class="footer-links" aria-label="Footer">
       <a href="/shop">Shop</a>

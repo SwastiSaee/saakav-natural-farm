@@ -276,6 +276,7 @@ r.get('/settings', async (req, res) => {
       freeAbove: Number(await getSetting('free_delivery_above_paise')) / 100,
       notice: await getSetting('shop_notice'),
       email: await getSetting('contact_email'),
+      fssai: await getSetting('fssai_no'),
     },
   });
 });
@@ -292,6 +293,12 @@ r.post('/settings', async (req, res) => {
   await setSetting('shop_notice', trimmed(req.body.notice, 300));
   const email = trimmed(req.body.email, 200);
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) await setSetting('contact_email', email);
+  const fssai = String(req.body.fssai || '').replace(/\D/g, '');
+  if (fssai && fssai.length !== 14) {
+    req.flash('error', 'The FSSAI number has 14 digits. Please check it; the other settings were saved.');
+    return res.redirect('/admin/settings');
+  }
+  await setSetting('fssai_no', fssai);
   req.flash('ok', 'Settings saved.');
   res.redirect('/admin/settings');
 });

@@ -16,6 +16,7 @@ const SETTING_DEFAULTS = {
   free_delivery_above_paise: '0', // 0 = never free
   shop_notice: '',                // short message shown at the top of the shop
   contact_email: 'saakavnaturalfarm@gmail.com',
+  fssai_no: '',                   // 14-digit FSSAI registration/licence number; shown on the site once set
 };
 /** All settings at once (one query per page). */
 export async function getSettings() {

@@ -83,6 +83,7 @@ app.use(async (req, res, next) => {
     paymentMode, isTestKey, practiceOnline,
     shopNotice: settings.shop_notice,
     contactEmail: settings.contact_email,
+    fssaiNo: settings.fssai_no,
     title: null,
   });
   // The trial copy (pretend payments) should not turn up in search results.

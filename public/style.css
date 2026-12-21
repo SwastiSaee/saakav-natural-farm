@@ -468,3 +468,7 @@ aside .card form textarea { margin-bottom: 8px; }
 figure.inline-photo { margin: 18px 0; }
 .row-links a + a { margin-left: 12px; }
 .rich.prose { max-width: none; }
+/* FSSAI number (set in Farm admin → Settings) */
+.fssai { font-size: .88rem; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fssai-mark { font-weight: 700; letter-spacing: .06em; font-size: .74rem; color: var(--leaf-dark); border: 1.5px solid var(--leaf); border-radius: 4px; padding: 1px 6px; }
+.fssai-shop { margin: -6px 0 18px; }

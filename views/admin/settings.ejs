@@ -19,6 +19,12 @@
     <label for="email">Email shown on the site and used for "Ask us" links</label>
     <input id="email" name="email" type="email" value="<%= s.email %>">
   </div>
+  <h2>FSSAI</h2>
+  <div class="field">
+    <label for="fssai">FSSAI registration or licence number <span class="muted">(14 digits, from the FSSAI certificate)</span></label>
+    <input id="fssai" name="fssai" inputmode="numeric" maxlength="20" value="<%= s.fssai %>" placeholder="e.g. 21524000001234">
+    <div class="hint">Once filled in, it shows at the bottom of every page and on the shop. Leave empty to hide it.</div>
+  </div>
   <h2>Shop message</h2>
   <div class="field">
     <label for="notice">Short message shown at the top of the shop <span class="muted">(optional)</span></label>
