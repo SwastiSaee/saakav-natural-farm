@@ -1,0 +1,130 @@
+import express from 'express';
+import ejs from 'ejs';
+import cookieSession from 'cookie-session';
+import { ROOT } from './root.js';
+import { servePhoto } from './images.js';
+import { applyBlocks } from './site.js';
+import crypto from 'node:crypto';
+import { getCustomer, getSettings, getAdminById, adminSessionKey } from './db.js';
+import { paymentMode, isTestKey, practiceOnline } from './payments.js';
+import { rupees, istDisplay, STATUS_LABELS, CUSTOMER_STATUS } from './util.js';
+import shop from './routes/shop.js';
+import account from './routes/account.js';
+import admin from './routes/admin.js';
+import webhooks from './routes/webhooks.js';
+
+const app = express();
+const isProd = process.env.NODE_ENV === 'production';
+
+// Registered directly (not looked up by name) so bundlers like Netlify's include ejs.
+app.engine('ejs', ejs.__express);
+app.set('view engine', 'ejs');
+app.set('views', ROOT + 'views');
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
+// Webhooks need the raw body for signature checks, so they go before body parsers.
+app.use('/webhooks', webhooks);
+
+app.use(express.static(ROOT + 'public', { maxAge: isProd ? '7d' : 0 }));
+// Product photos kept in Netlify Blobs (see images.js).
+app.get('/photos/:name', servePhoto);
+app.use(express.urlencoded({ extended: false, limit: '100kb' }));
+// Page edits from the admin's on-page editor can be bigger than ordinary forms.
+const jsonSmall = express.json({ limit: '50kb' });
+const jsonLarge = express.json({ limit: '400kb' });
+app.use((req, res, next) => (req.path === '/admin/site/save' ? jsonLarge : jsonSmall)(req, res, next));
+
+const secret = process.env.SESSION_SECRET;
+if (!secret && isProd) throw new Error('SESSION_SECRET must be set in production');
+app.use(cookieSession({
+  name: 'snf',
+  keys: [secret || crypto.randomBytes(32).toString('hex')],
+  maxAge: 30 * 24 * 60 * 60 * 1000,
+  sameSite: 'lax',
+  httpOnly: true,
+  secure: isProd,
+}));
+
+// Reject cross-site form posts (belt and braces on top of SameSite cookies).
+app.use((req, res, next) => {
+  if (req.method !== 'POST') return next();
+  const origin = req.get('origin');
+  if (origin && new URL(origin).host !== req.get('host')) return res.status(403).send('Cross-site request blocked');
+  next();
+});
+
+app.use(async (req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Referrer-Policy', 'same-origin');
+  res.set('X-Frame-Options', 'DENY');
+
+  const s = req.session;
+  s.cart ||= {};
+  res.locals.flash = s.flash || null;
+  s.flash = null;
+  req.flash = (type, text) => { s.flash = { type, text }; };
+
+  req.customer = s.customerId ? await getCustomer(s.customerId) : null;
+  const settings = await getSettings();
+  req.settings = settings;
+  if (s.customerId && !req.customer) s.customerId = null;
+  if (s.adminId) {
+    const a = await getAdminById(s.adminId);
+    if (!a || s.adminKey !== adminSessionKey(a)) { s.adminId = null; s.adminKey = null; }
+  }
+
+  Object.assign(res.locals, {
+    rupees, istDisplay, STATUS_LABELS, CUSTOMER_STATUS,
+    path: req.path,
+    customer: req.customer,
+    isAdmin: !!s.adminId,
+    cartCount: Object.values(s.cart).reduce((a, b) => a + b, 0),
+    paymentMode, isTestKey, practiceOnline,
+    shopNotice: settings.shop_notice,
+    contactEmail: settings.contact_email,
+    title: null,
+  });
+  // The trial copy (pretend payments) should not turn up in search results.
+  if (practiceOnline) res.set('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
+
+// Pages are shown with the admins' saved text and photo changes swapped in (see site.js).
+app.use((req, res, next) => {
+  const render = res.render.bind(res);
+  res.render = (view, opts = {}, cb) => {
+    if (typeof opts === 'function') { cb = opts; opts = {}; }
+    if (cb) return render(view, opts, cb);
+    render(view, opts, (err, html) => {
+      if (err) return next(err);
+      applyBlocks(html, { admin: res.locals.isAdmin && !res.locals.layoutAdmin })
+        .then((out) => res.send(out), next);
+    });
+  };
+  next();
+});
+
+app.use('/', shop);
+app.use('/account', account);
+app.use('/admin', admin);
+
+app.use((req, res) => res.status(404).render('error', { title: 'Page not found', message: 'We could not find that page.' }));
+app.use((err, req, res, _next) => {
+  console.error(err);
+  const message = err.code === 'LIMIT_FILE_SIZE' ? 'That photo is too large (4 MB at most).'
+    : err.type === 'entity.parse.failed' || err.type === 'entity.too.large' ? 'That could not be read. Please go back and try again.'
+    : 'Something went wrong on our side. Please try again.';
+  const status = err.status || err.statusCode || 500;
+  if (req.path.startsWith('/admin/site/')) return res.status(status).json({ error: message });
+  // An error can come before the page setup above has run, so fill in what the page header needs.
+  const l = res.locals;
+  Object.assign(l, {
+    rupees, istDisplay, STATUS_LABELS, CUSTOMER_STATUS, paymentMode, isTestKey, practiceOnline,
+    path: l.path ?? req.path, customer: l.customer ?? null, isAdmin: l.isAdmin ?? false, cartCount: l.cartCount ?? 0,
+    shopNotice: l.shopNotice ?? '', contactEmail: l.contactEmail ?? 'saakavnaturalfarm@gmail.com', flash: l.flash ?? null,
+  });
+  res.status(status).render('error', { title: 'Something went wrong', message });
+});
+
+export default app;

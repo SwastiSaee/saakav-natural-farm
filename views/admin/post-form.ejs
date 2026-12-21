@@ -1,0 +1,49 @@
+<%- include('../partials/head') %>
+<p><a href="/admin/journal">← Journal</a></p>
+<h1><%= post.id ? 'Edit entry' : 'New journal entry' %></h1>
+<form method="post" action="/admin/journal/<%= post.id || 'new' %>" enctype="multipart/form-data" class="card form post-form" novalidate data-post-form>
+  <div class="field <%= errors.title ? 'has-error' : '' %>">
+    <label for="title">Title</label>
+    <input id="title" name="title" value="<%= post.title || '' %>" required>
+    <% if (errors.title) { %><div class="error-text"><%= errors.title %></div><% } %>
+  </div>
+  <div class="row-2">
+    <div class="field <%= errors.post_date ? 'has-error' : '' %>">
+      <label for="post_date">Date</label>
+      <input id="post_date" name="post_date" type="date" value="<%= post.post_date || '' %>" required>
+      <% if (errors.post_date) { %><div class="error-text"><%= errors.post_date %></div><% } %>
+    </div>
+    <div class="field">
+      <label for="author">Written by <span class="muted">(optional)</span></label>
+      <input id="author" name="author" value="<%= post.author || '' %>">
+    </div>
+  </div>
+  <div class="field">
+    <label for="excerpt">Short summary <span class="muted">(shown on the Journal page, optional)</span></label>
+    <textarea id="excerpt" name="excerpt" rows="2"><%= post.excerpt || '' %></textarea>
+  </div>
+  <div class="field">
+    <label for="cover">Cover photo <span class="muted">(JPG, PNG or WebP, up to 4 MB)</span></label>
+    <% if (post.cover) { %>
+      <img src="<%= post.cover %>" alt="" class="thumb">
+      <label class="check"><input type="checkbox" name="remove_cover" value="1"> Remove the cover photo</label>
+    <% } %>
+    <input id="cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp">
+  </div>
+  <div class="field <%= errors.body_html ? 'has-error' : '' %>">
+    <label id="body-label">The entry</label>
+    <div class="hint">Type as you would in an email. Use the buttons for headings, bold, lists, links and photos.</div>
+    <div class="rich prose" data-rich-for="body_html" aria-labelledby="body-label"><%- post.body_html || '<p></p>' %></div>
+    <input type="hidden" name="body_html" value="">
+    <% if (errors.body_html) { %><div class="error-text"><%= errors.body_html %></div><% } %>
+  </div>
+  <label class="check"><input type="checkbox" name="is_note" value="1" <%= post.is_note || post.note ? 'checked' : '' %>> Short note: show just the title (and cover photo) on the Journal page, with no page of its own</label>
+  <button class="btn btn-primary">Save and publish</button>
+</form>
+<% if (post.id) { %>
+<form method="post" action="/admin/journal/<%= post.id %>/delete" class="danger-zone" onsubmit="return confirm('Delete this journal entry? This cannot be undone.')">
+  <button class="btn btn-danger btn-small">Delete this entry</button>
+</form>
+<% } %>
+<script src="/edit.js" defer></script>
+<%- include('../partials/foot') %>

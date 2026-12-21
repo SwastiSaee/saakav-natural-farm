@@ -1,0 +1,62 @@
+<%- include('../partials/head') %>
+<h1>Reports</h1>
+<div class="card report-controls">
+  <nav class="tabs">
+    <% presets.forEach(([k, label]) => { %>
+      <a href="/admin/reports?preset=<%= k %>" class="<%= range.preset === k ? 'on' : '' %>"><%= label %></a>
+    <% }) %>
+  </nav>
+  <form method="get" action="/admin/reports" class="range-form">
+    <label>From <input type="date" name="from" value="<%= range.from %>" max="<%= today %>"></label>
+    <label>To <input type="date" name="to" value="<%= range.to %>" max="<%= today %>"></label>
+    <button class="btn btn-small">Show</button>
+  </form>
+</div>
+
+<div class="page-head">
+  <h2 class="period"><%= range.fromLabel %> – <%= range.toLabel %></h2>
+  <a class="btn" href="/admin/reports.csv?from=<%= range.from %>&to=<%= range.to %>">Download for Excel (CSV)</a>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat-num"><%= totals.count %></span><span class="stat-label">Paid orders</span></div>
+  <div class="stat"><span class="stat-num"><%= rupees(totals.revenue) %></span><span class="stat-label">Total received<% if (totals.delivery) { %> (incl. <%= rupees(totals.delivery) %> delivery)<% } %></span></div>
+  <div class="stat"><span class="stat-num"><%= totals.customers %></span><span class="stat-label">Different customers</span></div>
+</div>
+
+<% if (byProduct.length) { %>
+<section class="card">
+  <h2>What sold</h2>
+  <table class="table">
+    <thead><tr><th>Product</th><th class="num">Quantity</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+    <% byProduct.forEach(p => { %>
+      <tr><td><%= p.product_name %> <span class="muted small-text"><%= p.unit %></span></td><td class="num"><%= p.qty %></td><td class="num"><%= rupees(p.amount_paise) %></td></tr>
+    <% }) %>
+    </tbody>
+  </table>
+</section>
+<% } %>
+
+<section class="card">
+  <h2>Who ordered</h2>
+  <% if (!orders.length) { %>
+    <p class="muted">No paid orders in this period.</p>
+  <% } else { %>
+  <table class="table report-table">
+    <thead><tr><th>Date</th><th>Name &amp; phone</th><th>Address</th><th>Items</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    <% orders.forEach(o => { %>
+      <tr>
+        <td class="small-text"><a href="/admin/orders/<%= o.id %>"><%= o.order_no %></a><br><%= istDisplay(o.created_at) %></td>
+        <td><%= o.name %><br><span class="small-text"><%= o.phone %></span></td>
+        <td class="small-text"><%= o.address_line %>, <%= o.city %> <strong><%= o.pincode %></strong></td>
+        <td class="small-text"><%= o.items.map(i => `${i.product_name} × ${i.qty}`).join(', ') %></td>
+        <td class="num"><%= rupees(o.total_paise) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</section>
+<%- include('../partials/foot') %>

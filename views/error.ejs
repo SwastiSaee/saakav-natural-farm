@@ -1,0 +1,7 @@
+<%- include('partials/head') %>
+<section class="narrow center">
+  <h1><%= title %></h1>
+  <p><%= message %></p>
+  <p><a class="btn" href="<%= locals.layoutAdmin ? '/admin' : '/' %>">Back to the <%= locals.layoutAdmin ? 'admin' : 'shop' %></a></p>
+</section>
+<%- include('partials/foot') %>

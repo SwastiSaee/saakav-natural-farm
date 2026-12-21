@@ -1,0 +1,34 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <h1>Products &amp; stock</h1>
+  <a class="btn btn-primary" href="/admin/products/new">Add product</a>
+</div>
+<p class="muted">Type the number you have and press <strong>Set</strong>. At 0 a product shows "Out of stock" and stops taking orders. As soon as you set it above 0, orders start again.</p>
+<table class="table products-table">
+  <thead><tr><th>Product</th><th class="num">Price</th><th>Stock</th><th>In shop</th><th></th></tr></thead>
+  <tbody>
+  <% products.forEach(p => { %>
+    <tr class="<%= p.active ? '' : 'row-muted' %>">
+      <td>
+        <a href="/admin/products/<%= p.id %>"><strong><%= p.name %></strong></a>
+        <div class="muted small-text"><%= CATEGORIES.find(c => c.key === p.category)?.short %> · <%= p.unit %><% if (p.name_local) { %> · <span lang="mr"><%= p.name_local %></span><% } %></div>
+      </td>
+      <td class="num"><%= p.enquire_only ? 'On request' : rupees(p.price_paise) %></td>
+      <td>
+        <form method="post" action="/admin/products/<%= p.id %>/stock" class="stock-form">
+          <input class="qty" type="number" name="stock" min="0" value="<%= p.stock %>" aria-label="Stock for <%= p.name %>">
+          <button class="btn btn-small">Set</button>
+          <% if (p.stock === 0) { %><span class="status status-cancelled">Out of stock</span><% } else if (p.stock <= 5) { %><span class="status status-awaiting_payment">Low</span><% } %>
+        </form>
+      </td>
+      <td>
+        <form method="post" action="/admin/products/<%= p.id %>/toggle" class="inline">
+          <%= p.active ? 'Showing' : 'Hidden' %> · <button class="linklike"><%= p.active ? 'Hide' : 'Show' %></button>
+        </form>
+      </td>
+      <td class="num"><a href="/admin/products/<%= p.id %>">Edit</a></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<%- include('../partials/foot') %>

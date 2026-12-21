@@ -1,0 +1,29 @@
+<%- include('../partials/head') %>
+<h1>Settings</h1>
+<form method="post" action="/admin/settings" class="card form narrow-form">
+  <h2>Delivery charge</h2>
+  <div class="row-2">
+    <div class="field">
+      <label for="delivery">Delivery charge per order (₹)</label>
+      <input id="delivery" name="delivery" inputmode="decimal" value="<%= s.delivery %>">
+      <div class="hint">0 means free delivery</div>
+    </div>
+    <div class="field">
+      <label for="free_above">Free delivery for orders above (₹)</label>
+      <input id="free_above" name="free_above" inputmode="decimal" value="<%= s.freeAbove %>">
+      <div class="hint">0 means never free</div>
+    </div>
+  </div>
+  <h2>Contact</h2>
+  <div class="field">
+    <label for="email">Email shown on the site and used for "Ask us" links</label>
+    <input id="email" name="email" type="email" value="<%= s.email %>">
+  </div>
+  <h2>Shop message</h2>
+  <div class="field">
+    <label for="notice">Short message shown at the top of the shop <span class="muted">(optional)</span></label>
+    <input id="notice" name="notice" maxlength="300" value="<%= s.notice %>" placeholder="e.g. New season turmeric is in. Orders dispatched every Monday and Thursday.">
+  </div>
+  <button class="btn btn-primary">Save settings</button>
+</form>
+<%- include('../partials/foot') %>

@@ -1,0 +1,20 @@
+<%- include('../partials/head') %>
+<section class="narrow">
+  <h1>Sign in</h1>
+  <p class="muted">You don't need an account to order. Signing in fills in your details and shows your past orders.</p>
+  <form method="post" action="/account/login" class="card form">
+    <% if (error) { %><div class="flash flash-error"><%= error %></div><% } %>
+    <input type="hidden" name="next" value="<%= next %>">
+    <div class="field">
+      <label for="phone">Mobile number</label>
+      <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="username" value="<%= phone %>" required>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn-primary btn-wide">Sign in</button>
+    <p class="center small-text">New here? <a href="/account/register<%= next ? '?next=' + encodeURIComponent(next) : '' %>">Create an account</a></p>
+  </form>
+</section>
+<%- include('../partials/foot') %>

@@ -1,0 +1,90 @@
+<%- include('../partials/head') %>
+<p><a href="/admin/products">← Products &amp; stock</a></p>
+<h1><%= product.id ? 'Edit ' + product.name : 'Add a product' %></h1>
+<div class="two-col wide-left">
+  <form method="post" action="/admin/products/<%= product.id || 'new' %>" enctype="multipart/form-data" class="card form" novalidate>
+    <div class="row-2">
+      <div class="field <%= errors.name ? 'has-error' : '' %>">
+        <label for="name">Name</label>
+        <input id="name" name="name" value="<%= product.name || '' %>" required>
+        <% if (errors.name) { %><div class="error-text"><%= errors.name %></div><% } %>
+      </div>
+      <div class="field">
+        <label for="name_local">Marathi name <span class="muted">(optional)</span></label>
+        <input id="name_local" name="name_local" lang="mr" value="<%= product.name_local || '' %>">
+      </div>
+    </div>
+    <div class="field">
+      <label for="category">Section</label>
+      <select id="category" name="category">
+        <% CATEGORIES.forEach(c => { %><option value="<%= c.key %>" <%= (product.category || 'processed') === c.key ? 'selected' : '' %>><%= c.short %></option><% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="description">Description <span class="muted">(optional)</span></label>
+      <textarea id="description" name="description" rows="3"><%= product.description || '' %></textarea>
+    </div>
+    <div class="row-3">
+      <div class="field <%= errors.unit ? 'has-error' : '' %>">
+        <label for="unit">Sold per</label>
+        <input id="unit" name="unit" value="<%= product.unit || '' %>" placeholder="1 kg, 500 g, 1 litre…" required>
+        <% if (errors.unit) { %><div class="error-text"><%= errors.unit %></div><% } %>
+      </div>
+      <div class="field <%= errors.price ? 'has-error' : '' %>">
+        <label for="price">Price (₹) <span class="muted">per unit</span></label>
+        <input id="price" name="price" inputmode="decimal" value="<%= product.price ?? '' %>" required>
+        <% if (errors.price) { %><div class="error-text"><%= errors.price %></div><% } %>
+      </div>
+      <% if (!product.id) { %>
+      <div class="field <%= errors.stock ? 'has-error' : '' %>">
+        <label for="stock">Stock now</label>
+        <input id="stock" name="stock" type="number" min="0" value="<%= product.stock ?? 0 %>">
+        <% if (errors.stock) { %><div class="error-text"><%= errors.stock %></div><% } %>
+      </div>
+      <% } else { %>
+      <div class="field">
+        <label for="sort">Order in shop</label>
+        <input id="sort" name="sort" type="number" value="<%= product.sort || 0 %>">
+        <div class="hint">Lower numbers show first</div>
+      </div>
+      <% } %>
+    </div>
+    <div class="field">
+      <label for="image">Photo <span class="muted">(JPG, PNG or WebP, up to 4 MB)</span></label>
+      <% if (product.image) { %><img src="<%= product.image %>" alt="" class="thumb"><% } %>
+      <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+    </div>
+    <label class="check"><input type="checkbox" name="enquire_only" value="1" <%= product.enquire_only ? 'checked' : '' %>> Price on request: show it, but customers write to you instead of ordering online</label>
+    <label class="check"><input type="checkbox" name="active" value="1" <%= product.active ? 'checked' : '' %>> Show in the shop</label>
+    <button class="btn btn-primary">Save</button>
+  </form>
+
+  <% if (product.id) { %>
+  <aside class="card">
+    <h2>Stock</h2>
+    <form method="post" action="/admin/products/<%= product.id %>/stock" class="stock-form big">
+      <input type="hidden" name="back" value="/admin/products/<%= product.id %>">
+      <input class="qty" type="number" name="stock" min="0" value="<%= product.stock %>" aria-label="Stock">
+      <button class="btn">Set stock</button>
+    </form>
+    <p class="muted small-text">Enter how many you have right now. Orders reduce it automatically.</p>
+    <h3>Recent changes</h3>
+    <% if (!history.length) { %><p class="muted small-text">None yet.</p><% } else { %>
+    <table class="table compact">
+      <tbody>
+      <% const why = { manual: 'Set by you', order: 'Order', order_expired: 'Order not paid', order_cancelled: 'Order cancelled', payment_late: 'Late payment' }; %>
+      <% history.forEach(h => { %>
+        <tr>
+          <td class="small-text"><%= istDisplay(h.created_at) %></td>
+          <td class="small-text"><%= why[h.reason] || h.reason %><% if (h.order_no) { %> <a href="/admin/orders/<%= h.order_id %>"><%= h.order_no %></a><% } %></td>
+          <td class="num <%= h.change < 0 ? 'neg' : 'pos' %>"><%= h.change > 0 ? '+' : '' %><%= h.change %></td>
+          <td class="num muted"><%= h.stock_after %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </aside>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,40 @@
+<%- include('partials/head') %>
+<section class="narrow">
+  <% const paid = ['paid','packed','dispatched','delivered'].includes(order.status); %>
+  <% if (paid) { %>
+    <h1>Thank you, <%= order.name.split(' ')[0] %>.</h1>
+    <p class="lead">We have your order and payment. We will pack it at the farm and send it to you.</p>
+  <% } else if (order.status === 'refund_due') { %>
+    <h1>We received your payment</h1>
+    <p class="lead">Unfortunately the items sold out before your payment came through. We will refund you in full. Please contact us if you have questions.</p>
+  <% } else { %>
+    <h1>Order <%= order.order_no %></h1>
+  <% } %>
+
+  <div class="card">
+    <div class="order-head">
+      <div><div class="muted small-text">Order number</div><strong><%= order.order_no %></strong></div>
+      <div><div class="muted small-text">Placed</div><%= istDisplay(order.created_at) %></div>
+      <div><div class="muted small-text">Status</div><span class="status status-<%= order.status %>"><%= CUSTOMER_STATUS[order.status] %></span></div>
+    </div>
+    <ul class="summary-lines">
+      <% order.items.forEach(i => { %>
+        <li><span><%= i.product_name %> <span class="muted">· <%= i.unit %> × <%= i.qty %></span></span><span><%= rupees(i.price_paise * i.qty) %></span></li>
+      <% }) %>
+    </ul>
+    <div class="summary-row"><span>Delivery</span><span><%= order.delivery_paise ? rupees(order.delivery_paise) : 'Free' %></span></div>
+    <div class="summary-row grand"><span>Total</span><span><%= rupees(order.total_paise) %></span></div>
+    <h3>Delivering to</h3>
+    <p class="address"><%= order.name %><br><%= order.address_line %><br><%= order.city %> <%= order.pincode %><br><%= order.phone %></p>
+  </div>
+
+  <p class="muted small-text">Keep this page's link to check on your order later.</p>
+  <% if (!customer && paid) { %>
+    <div class="card soft">
+      <p><strong>Want to see your orders next time?</strong> Create an account with the same mobile number and this order will be saved to it.</p>
+      <a class="btn" href="/account/register?next=/account">Create an account</a>
+    </div>
+  <% } %>
+  <p><a href="/shop">Back to the shop</a></p>
+</section>
+<%- include('partials/foot') %>

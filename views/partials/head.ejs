@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? title + ' · ' : '' %>Sākav Natural Farm</title>
+  <meta name="description" content="Sākav is a family-run natural farm. A bridge that connects people to the soil, the city to the village, and souls to each other.">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body class="<%= locals.layoutAdmin ? 'admin' : 'shop' %>">
+<% if (!locals.layoutAdmin) { %>
+  <% if (locals.isAdmin) { %>
+  <div class="admin-bar" data-admin-bar>
+    <span class="admin-bar-label">Signed in as admin</span>
+    <span class="admin-bar-actions">
+      <button type="button" class="admin-bar-btn" data-edit-toggle hidden>Edit this page</button>
+      <a href="/admin">Farm admin</a>
+    </span>
+  </div>
+  <script src="/edit.js" defer></script>
+  <% } %>
+  <% if (locals.practiceOnline) { %><div class="notice-bar trial-bar">This is a trial copy of the site. Payments are pretend and no orders will be sent.</div><% } %>
+  <% if (shopNotice) { %><div class="notice-bar"><%= shopNotice %></div><% } %>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a href="/" class="brand">
+        <span class="brand-name">Sākav</span>
+        <span class="brand-sub">Natural Farm</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/shop" class="<%= path.startsWith('/shop') ? 'on' : '' %>">Shop</a>
+        <a href="/about" class="<%= path === '/about' ? 'on' : '' %>">About us</a>
+        <a href="/ninho" class="<%= path === '/ninho' ? 'on' : '' %>">Ninho</a>
+        <a href="/journal" class="<%= path.startsWith('/journal') ? 'on' : '' %>">Journal</a>
+        <a href="/contact" class="<%= path === '/contact' ? 'on' : '' %>">Contact</a>
+        <span class="nav-gap" aria-hidden="true"></span>
+        <% if (customer) { %>
+          <a href="/account" class="<%= path.startsWith('/account') ? 'on' : '' %>">Your orders</a>
+        <% } else { %>
+          <a href="/account/login" class="<%= path.startsWith('/account') ? 'on' : '' %>">Sign in</a>
+        <% } %>
+        <a href="/cart" class="basket <%= path === '/cart' ? 'on' : '' %>">Basket<% if (cartCount) { %> <span class="count"><%= cartCount %></span><% } %></a>
+      </nav>
+    </div>
+  </header>
+<% } else if (isAdmin) { %>
+  <header class="site-header admin-header">
+    <div class="wrap header-row">
+      <a href="/admin" class="brand">
+        <span class="brand-name">Sākav</span>
+        <span class="brand-sub">Farm admin</span>
+      </a>
+      <nav class="nav">
+        <a href="/admin" class="<%= path === '/admin' ? 'on' : '' %>">Overview</a>
+        <a href="/admin/orders" class="<%= path.startsWith('/admin/orders') ? 'on' : '' %>">Orders</a>
+        <a href="/admin/products" class="<%= path.startsWith('/admin/products') ? 'on' : '' %>">Products &amp; stock</a>
+        <a href="/admin/reports" class="<%= path.startsWith('/admin/reports') ? 'on' : '' %>">Reports</a>
+        <a href="/admin/journal" class="<%= path.startsWith('/admin/journal') ? 'on' : '' %>">Journal</a>
+        <a href="/admin/settings" class="<%= path.startsWith('/admin/settings') ? 'on' : '' %>">Settings</a>
+        <a href="/" title="Open the website: you can edit its text and photos there">Edit website</a>
+        <form method="post" action="/admin/logout" class="inline"><button class="linklike">Sign out</button></form>
+      </nav>
+    </div>
+  </header>
+<% } %>
+<main class="<%= locals.fullBleed ? 'main main-bleed' : 'wrap main' %>">
+<% if (flash && !locals.layoutAdmin && path === '/shop') { %>
+  <div class="toast flash-<%= flash.type %>" role="status">
+    <span><%= flash.text %></span>
+    <% if (cartCount) { %><a href="/cart" class="btn btn-small btn-primary">View basket (<%= cartCount %>)</a><% } %>
+  </div>
+<% } else if (flash) { %>
+  <div class="flash flash-<%= flash.type %>" role="status"><%= flash.text %></div>
+<% } %>

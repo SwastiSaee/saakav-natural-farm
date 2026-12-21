@@ -1,0 +1,31 @@
+<%- include('../partials/head') %>
+<section class="narrow">
+  <h1>Create an account</h1>
+  <p class="muted">Optional. With an account your delivery details are filled in for you, and you can see all your orders in one place.</p>
+  <form method="post" action="/account/register" class="card form" novalidate>
+    <input type="hidden" name="next" value="<%= next %>">
+    <div class="field <%= errors.name ? 'has-error' : '' %>">
+      <label for="name">Full name</label>
+      <input id="name" name="name" autocomplete="name" value="<%= form.name %>" required>
+      <% if (errors.name) { %><div class="error-text"><%= errors.name %></div><% } %>
+    </div>
+    <div class="field <%= errors.phone ? 'has-error' : '' %>">
+      <label for="phone">Mobile number</label>
+      <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="username" value="<%= form.phone %>" required>
+      <% if (errors.phone) { %><div class="error-text"><%= errors.phone %></div><% } %>
+    </div>
+    <div class="field <%= errors.email ? 'has-error' : '' %>">
+      <label for="email">Email <span class="muted">(optional)</span></label>
+      <input id="email" name="email" type="email" autocomplete="email" value="<%= form.email %>">
+      <% if (errors.email) { %><div class="error-text"><%= errors.email %></div><% } %>
+    </div>
+    <div class="field <%= errors.password ? 'has-error' : '' %>">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+      <% if (errors.password) { %><div class="error-text"><%= errors.password %></div><% } else { %><div class="hint">At least 8 characters</div><% } %>
+    </div>
+    <button class="btn btn-primary btn-wide">Create account</button>
+    <p class="center small-text">Already have one? <a href="/account/login">Sign in</a></p>
+  </form>
+</section>
+<%- include('../partials/foot') %>

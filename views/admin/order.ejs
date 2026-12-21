@@ -1,0 +1,70 @@
+<%- include('../partials/head') %>
+<p><a href="/admin/orders">← Orders</a></p>
+<div class="page-head">
+  <h1>Order <%= order.order_no %></h1>
+  <span class="status status-<%= order.status %> big"><%= STATUS_LABELS[order.status] %></span>
+</div>
+<% if (order.admin_note && order.status === 'refund_due') { %>
+  <div class="flash flash-error"><%= order.admin_note %></div>
+<% } %>
+<div class="two-col wide-left">
+  <section class="card">
+    <h2>Items</h2>
+    <table class="table">
+      <tbody>
+      <% order.items.forEach(i => { %>
+        <tr><td><%= i.product_name %> <span class="muted small-text"><%= i.unit %></span></td><td class="num">× <%= i.qty %></td><td class="num"><%= rupees(i.price_paise * i.qty) %></td></tr>
+      <% }) %>
+      </tbody>
+      <tfoot>
+        <tr><td colspan="2">Delivery</td><td class="num"><%= rupees(order.delivery_paise) %></td></tr>
+        <tr class="grand"><td colspan="2">Total</td><td class="num"><%= rupees(order.total_paise) %></td></tr>
+      </tfoot>
+    </table>
+    <% if (order.notes) { %><h3>Customer's note</h3><p class="note"><%= order.notes %></p><% } %>
+
+    <h3>What's next</h3>
+    <% const flow = { paid: ['packed', 'Mark as packed'], packed: ['dispatched', 'Mark as dispatched'], dispatched: ['delivered', 'Mark as delivered'] }; %>
+    <div class="actions left">
+      <% if (flow[order.status]) { %>
+        <form method="post" action="/admin/orders/<%= order.id %>/status" class="inline">
+          <input type="hidden" name="status" value="<%= flow[order.status][0] %>">
+          <button class="btn btn-primary"><%= flow[order.status][1] %></button>
+        </form>
+      <% } else if (order.status === 'delivered') { %>
+        <p class="muted">Delivered. Nothing more to do.</p>
+      <% } else if (order.status === 'awaiting_payment') { %>
+        <p class="muted">The customer has not paid yet. The stock is held until <%= istDisplay(order.expires_at) %>, then given back.</p>
+      <% } else if (order.status === 'refund_due') { %>
+        <p>Refund this payment from the Razorpay dashboard, then cancel the order here.</p>
+      <% } %>
+    </div>
+    <% if (['awaiting_payment','paid','packed','refund_due'].includes(order.status)) { %>
+      <details class="danger-zone">
+        <summary>Cancel this order</summary>
+        <form method="post" action="/admin/orders/<%= order.id %>/cancel" class="form" onsubmit="return confirm('Cancel order <%= order.order_no %>? Its stock will be put back.')">
+          <div class="field"><label for="reason">Reason <span class="muted">(optional, for your records)</span></label><input id="reason" name="reason"></div>
+          <% if (order.paid_at) { %><p class="small-text warn">This order was paid. After cancelling, refund it from the Razorpay dashboard.</p><% } %>
+          <button class="btn btn-danger">Cancel order</button>
+        </form>
+      </details>
+    <% } %>
+  </section>
+
+  <aside>
+    <section class="card">
+      <h2>Deliver to</h2>
+      <p class="address"><strong><%= order.name %></strong><br><%= order.address_line %><br><%= order.city %> <strong><%= order.pincode %></strong></p>
+      <p><a href="tel:+91<%= order.phone %>"><%= order.phone %></a><% if (order.email) { %><br><a href="mailto:<%= order.email %>"><%= order.email %></a><% } %></p>
+      <p class="muted small-text">Placed <%= istDisplay(order.created_at) %><% if (order.paid_at) { %><br>Paid <%= istDisplay(order.paid_at) %><% } %><% if (order.razorpay_payment_id) { %><br>Payment ID <code><%= order.razorpay_payment_id %></code><% } %><br><%= order.customer_id ? 'Customer has an account' : 'Guest checkout' %></p>
+    </section>
+    <section class="card">
+      <h2>Farm note</h2>
+      <form method="post" action="/admin/orders/<%= order.id %>/note" class="form">
+        <textarea name="admin_note" rows="3" aria-label="Farm note" placeholder="Only you can see this"><%= order.admin_note || '' %></textarea>
+        <button class="btn btn-small">Save note</button>
+      </form>
+    </section>
+  </aside>
+</div>
+<%- include('../partials/foot') %>

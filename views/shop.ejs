@@ -1,0 +1,66 @@
+<%- include('partials/head') %>
+<header class="page-intro" data-edit="shop.intro">
+  <h1>Shop</h1>
+  <p class="lead">Grown, dried, milled and made by hand on the farm, in small batches. Pick what you need, pay online, and we will pack it and send it to you.</p>
+</header>
+
+<% if (present.length > 1) { %>
+<nav class="tabs shop-tabs" aria-label="Sections">
+  <a href="/shop" class="<%= !cat ? 'on' : '' %>">Everything</a>
+  <% present.forEach(c => { %>
+    <a href="/shop?c=<%= c.key %>" class="<%= cat === c.key ? 'on' : '' %>"><%= c.short %></a>
+  <% }) %>
+</nav>
+<% } %>
+
+<% if (!groups.length) { %>
+  <p class="empty">Nothing is listed here just now. Please check back soon.</p>
+<% } %>
+
+<% groups.forEach(g => { %>
+<section class="shop-group" id="<%= g.key %>">
+  <div class="group-head">
+    <h2><%= g.label %></h2>
+    <p class="muted"><%= g.blurb %></p>
+  </div>
+  <ul class="products">
+    <% g.products.forEach(p => { const out = !p.enquire_only && p.stock <= 0; %>
+    <li class="product <%= out ? 'is-out' : '' %>" id="p<%= p.id %>">
+      <div class="product-photo">
+        <% if (p.image) { %>
+          <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy">
+        <% } else { %>
+          <span class="photo-placeholder" aria-hidden="true"><%= p.name.charAt(0) %></span>
+        <% } %>
+        <% if (out) { %><span class="tag tag-out">Out of stock</span><% } else if (!p.enquire_only && p.stock <= 5) { %><span class="tag">Only <%= p.stock %> left</span><% } %>
+      </div>
+      <div class="product-body">
+        <h3 class="product-name"><%= p.name %></h3>
+        <% if (p.name_local) { %><div class="product-local" lang="mr"><%= p.name_local %></div><% } %>
+        <% if (p.description) { %><p class="product-desc"><%= p.description %></p><% } %>
+        <div class="product-foot">
+          <% if (p.enquire_only) { %>
+            <div class="price on-request">Price on request</div>
+            <a class="btn" href="mailto:<%= contactEmail %>?subject=<%= encodeURIComponent('Enquiry: ' + p.name) %>">Ask us</a>
+          <% } else { %>
+            <div class="price"><%= rupees(p.price_paise) %> <span class="unit">/ <%= p.unit %></span></div>
+            <% if (out) { %>
+              <button class="btn" disabled>Out of stock</button>
+            <% } else { %>
+              <form method="post" action="/cart/add" class="add-form">
+                <input type="hidden" name="product_id" value="<%= p.id %>">
+                <input type="hidden" name="back" value="<%= here %>">
+                <label class="sr-only" for="q<%= p.id %>">Quantity of <%= p.name %></label>
+                <input id="q<%= p.id %>" class="qty" type="number" name="qty" value="1" min="1" max="<%= Math.min(p.stock, 50) %>" inputmode="numeric">
+                <button class="btn btn-primary">Add</button>
+              </form>
+            <% } %>
+          <% } %>
+        </div>
+      </div>
+    </li>
+    <% }) %>
+  </ul>
+</section>
+<% }) %>
+<%- include('partials/foot') %>

@@ -1,0 +1,33 @@
+<%- include('../partials/head') %>
+<h1>Orders</h1>
+<div class="toolbar">
+  <nav class="tabs">
+    <% tabs.forEach(([k, label]) => { %>
+      <a href="/admin/orders?status=<%= k %><%= q ? '&q=' + encodeURIComponent(q) : '' %>" class="<%= tab === k ? 'on' : '' %>"><%= label %></a>
+    <% }) %>
+  </nav>
+  <form method="get" action="/admin/orders" class="search">
+    <input type="hidden" name="status" value="<%= tab %>">
+    <input type="search" name="q" value="<%= q %>" placeholder="Name, phone, pincode or order no." aria-label="Search orders">
+    <button class="btn btn-small">Search</button>
+  </form>
+</div>
+<% if (!orders.length) { %>
+  <p class="empty">No orders here<%= q ? ' matching "' + q + '"' : '' %>.</p>
+<% } else { %>
+<table class="table orders-table">
+  <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th class="num">Total</th><th>Status</th></tr></thead>
+  <tbody>
+  <% orders.forEach(o => { %>
+    <tr>
+      <td><a href="/admin/orders/<%= o.id %>"><strong><%= o.order_no %></strong></a><div class="muted small-text"><%= istDisplay(o.created_at) %></div></td>
+      <td><%= o.name %><div class="muted small-text"><%= o.phone %> · <%= o.city %> <%= o.pincode %></div></td>
+      <td class="small-text"><%= o.items.map(i => `${i.product_name} × ${i.qty}`).join(', ') %></td>
+      <td class="num"><%= rupees(o.total_paise) %></td>
+      <td><span class="status status-<%= o.status %>"><%= STATUS_LABELS[o.status] %></span></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/foot') %>

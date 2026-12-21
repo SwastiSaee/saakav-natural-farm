@@ -1,0 +1,54 @@
+<%- include('partials/head') %>
+<h1>Your basket</h1>
+<% if (!lines.length) { %>
+  <p class="empty">Your basket is empty. <a href="/shop">Go to the shop</a></p>
+<% } else { %>
+  <% if (problems.length) { %>
+    <div class="flash flash-error">
+      <strong>Please change your basket before checking out:</strong>
+      <ul><% problems.forEach(m => { %><li><%= m %></li><% }) %></ul>
+    </div>
+  <% } %>
+  <table class="basket-table">
+    <thead><tr><th>Item</th><th class="num">Price</th><th>Quantity</th><th class="num">Total</th></tr></thead>
+    <tbody>
+    <% lines.forEach(l => { %>
+      <tr class="<%= l.short ? 'row-warn' : '' %>">
+        <td>
+          <div class="line-name"><%= l.p.name %></div>
+          <div class="muted small-text"><%= l.p.unit %><% if (l.p.stock === 0) { %> · <strong class="warn">out of stock</strong><% } else if (l.short) { %> · <strong class="warn">only <%= l.p.stock %> left</strong><% } %></div>
+        </td>
+        <td class="num"><%= rupees(l.p.price_paise) %></td>
+        <td>
+          <form method="post" action="/cart/update" class="qty-form">
+            <input type="hidden" name="product_id" value="<%= l.p.id %>">
+            <label class="sr-only" for="cq<%= l.p.id %>">Quantity of <%= l.p.name %></label>
+            <input id="cq<%= l.p.id %>" class="qty" type="number" name="qty" value="<%= l.qty %>" min="0" max="50" inputmode="numeric">
+            <button class="btn btn-small">Update</button>
+          </form>
+          <form method="post" action="/cart/update" class="inline">
+            <input type="hidden" name="product_id" value="<%= l.p.id %>">
+            <input type="hidden" name="qty" value="0">
+            <button class="linklike small-text">Remove</button>
+          </form>
+        </td>
+        <td class="num"><%= rupees(l.total) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+    <tfoot>
+      <tr><td colspan="3">Items</td><td class="num"><%= rupees(subtotal) %></td></tr>
+      <tr><td colspan="3">Delivery</td><td class="num"><%= delivery ? rupees(delivery) : 'Free' %></td></tr>
+      <tr class="grand"><td colspan="3">Total</td><td class="num"><%= rupees(subtotal + delivery) %></td></tr>
+    </tfoot>
+  </table>
+  <div class="actions">
+    <a href="/shop" class="btn">Keep shopping</a>
+    <% if (problems.length) { %>
+      <button class="btn btn-primary" disabled>Checkout</button>
+    <% } else { %>
+      <a href="/checkout" class="btn btn-primary">Checkout</a>
+    <% } %>
+  </div>
+<% } %>
+<%- include('partials/foot') %>

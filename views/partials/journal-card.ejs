@@ -1,0 +1,13 @@
+<article class="journal-card <%= post.note ? 'is-note' : '' %>">
+  <% if (post.cover) { %>
+    <% if (!post.note) { %><a href="/journal/<%= post.slug %>" tabindex="-1" aria-hidden="true"><% } %>
+      <img src="<%= post.cover %>" alt="" loading="lazy">
+    <% if (!post.note) { %></a><% } %>
+  <% } %>
+  <div class="journal-card-body">
+    <time datetime="<%= post.date %>" class="muted small-text"><%= post.dateLabel %></time>
+    <h3><% if (post.note) { %><%= post.title %><% } else { %><a href="/journal/<%= post.slug %>"><%= post.title %></a><% } %></h3>
+    <% if (post.excerpt) { %><p><%= post.excerpt %></p><% } %>
+    <% if (post.author) { %><p class="muted small-text">by <%= post.author %></p><% } %>
+  </div>
+</article>

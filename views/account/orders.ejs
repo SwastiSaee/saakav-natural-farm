@@ -1,0 +1,23 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <h1>Your orders</h1>
+  <form method="post" action="/account/logout" class="inline"><button class="btn btn-small">Sign out</button></form>
+</div>
+<p class="muted">Signed in as <%= customer.name %> · <%= customer.phone %></p>
+<% if (!orders.length) { %>
+  <p class="empty">No orders yet. <a href="/shop">Go to the shop</a></p>
+<% } else { %>
+  <ul class="order-cards">
+  <% orders.forEach(o => { %>
+    <li class="card">
+      <div class="order-head">
+        <div><a href="/order/<%= o.order_no %>?k=<%= o.access_key %>"><strong><%= o.order_no %></strong></a><div class="muted small-text"><%= istDisplay(o.created_at) %></div></div>
+        <div><span class="status status-<%= o.status %>"><%= CUSTOMER_STATUS[o.status] %></span></div>
+        <div class="num"><strong><%= rupees(o.total_paise) %></strong></div>
+      </div>
+      <p class="small-text"><%= o.items.map(i => `${i.product_name} × ${i.qty}`).join(', ') %></p>
+    </li>
+  <% }) %>
+  </ul>
+<% } %>
+<%- include('../partials/foot') %>

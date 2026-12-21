@@ -1,0 +1,51 @@
+<%- include('partials/head') %>
+<h1>Checkout</h1>
+<div class="checkout-grid">
+  <form method="post" action="/checkout" class="card form" novalidate>
+    <% if (!customer) { %>
+      <p class="guest-note">You are checking out as a guest. <a href="/account/login?next=/checkout">Sign in</a> if you have an account, to fill in your details and keep track of your orders.</p>
+    <% } else { %>
+      <p class="guest-note">Signed in as <strong><%= customer.name %></strong>.</p>
+    <% } %>
+    <h2>Delivery details</h2>
+    <% const field = (name, label, opts = {}) => { %>
+      <div class="field <%= errors[name] ? 'has-error' : '' %>">
+        <label for="f-<%= name %>"><%= label %><% if (opts.optional) { %> <span class="muted">(optional)</span><% } %></label>
+        <% if (opts.textarea) { %>
+          <textarea id="f-<%= name %>" name="<%= name %>" rows="3" <%- opts.attrs || '' %>><%= form[name] || '' %></textarea>
+        <% } else { %>
+          <input id="f-<%= name %>" name="<%= name %>" value="<%= form[name] || '' %>" <%- opts.attrs || '' %>>
+        <% } %>
+        <% if (errors[name]) { %><div class="error-text"><%= errors[name] %></div><% } %>
+      </div>
+    <% } %>
+    <% field('name', 'Full name', { attrs: 'autocomplete="name" required' }) %>
+    <div class="row-2">
+      <% field('phone', 'Mobile number', { attrs: 'type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number" required' }) %>
+      <% field('email', 'Email', { optional: true, attrs: 'type="email" autocomplete="email"' }) %>
+    </div>
+    <% field('address_line', 'Address', { textarea: true, attrs: 'autocomplete="street-address" placeholder="House / flat, street, area, landmark" required' }) %>
+    <div class="row-2">
+      <% field('city', 'Town / city', { attrs: 'autocomplete="address-level2" required' }) %>
+      <% field('pincode', 'Pincode', { attrs: 'inputmode="numeric" maxlength="6" autocomplete="postal-code" required' }) %>
+    </div>
+    <% field('notes', 'Anything we should know', { optional: true, textarea: true, attrs: 'placeholder="e.g. call before delivery"' }) %>
+    <% if (customer) { %>
+      <label class="check"><input type="checkbox" name="save_details" value="1" checked> Save these details to my account</label>
+    <% } %>
+    <button class="btn btn-primary btn-wide">Continue to payment · <%= rupees(subtotal + delivery) %></button>
+  </form>
+
+  <aside class="card summary">
+    <h2>Your order</h2>
+    <ul class="summary-lines">
+      <% lines.forEach(l => { %>
+        <li><span><%= l.p.name %> <span class="muted">· <%= l.p.unit %> × <%= l.qty %></span></span><span><%= rupees(l.total) %></span></li>
+      <% }) %>
+    </ul>
+    <div class="summary-row"><span>Delivery</span><span><%= delivery ? rupees(delivery) : 'Free' %></span></div>
+    <div class="summary-row grand"><span>Total</span><span><%= rupees(subtotal + delivery) %></span></div>
+    <p class="muted small-text"><a href="/cart">Change basket</a></p>
+  </aside>
+</div>
+<%- include('partials/foot') %>

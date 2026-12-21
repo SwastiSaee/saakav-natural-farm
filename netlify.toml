@@ -1,0 +1,13 @@
+# Netlify: static files come straight from public/, everything else goes to the Express app.
+[build]
+  publish = "public"
+  command = "echo 'no build step'"
+
+[functions]
+  directory = "netlify/functions"
+  included_files = ["views/**", "src/content/**", "!data/**", "!.env", "!public/uploads/**"]
+
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/app/:splat"
+  status = 200

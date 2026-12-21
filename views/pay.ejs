@@ -1,0 +1,38 @@
+<%- include('partials/head') %>
+<section class="narrow">
+  <h1>Payment</h1>
+  <div class="card">
+    <p>Order <strong><%= order.order_no %></strong> for <strong><%= order.name %></strong></p>
+    <ul class="summary-lines">
+      <% order.items.forEach(i => { %>
+        <li><span><%= i.product_name %> <span class="muted">· <%= i.unit %> × <%= i.qty %></span></span><span><%= rupees(i.price_paise * i.qty) %></span></li>
+      <% }) %>
+    </ul>
+    <div class="summary-row"><span>Delivery</span><span><%= order.delivery_paise ? rupees(order.delivery_paise) : 'Free' %></span></div>
+    <div class="summary-row grand"><span>To pay</span><span><%= rupees(order.total_paise) %></span></div>
+    <p class="muted small-text">We are holding these items for you for <%= holdMinutes %> minutes while you pay.</p>
+
+    <div id="pay-error" class="flash flash-error" hidden></div>
+
+    <% if (paymentMode === 'razorpay') { %>
+      <button id="pay-btn" class="btn btn-primary btn-wide">Pay <%= rupees(order.total_paise) %></button>
+      <p class="muted small-text center">UPI, cards and netbanking via Razorpay<% if (isTestKey) { %> (test mode)<% } %></p>
+      <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+      <script id="pay-data" type="application/json"><%- JSON.stringify({
+        key: razorpayKeyId, amount: order.total_paise, order_id: order.razorpay_order_id, orderId: order.id,
+        name: order.name, contact: order.phone, email: order.email || ''
+      }).replace(/</g, '\\u003c') %></script>
+      <script src="/pay.js"></script>
+    <% } else { %>
+      <form method="post" action="/pay/<%= order.id %>/practice">
+        <button class="btn btn-primary btn-wide">Practice payment: mark as paid</button>
+      </form>
+      <p class="muted small-text center">Practice mode: Razorpay keys are not set up yet, so no real payment is taken.</p>
+    <% } %>
+
+    <form method="post" action="/pay/<%= order.id %>/cancel" class="center">
+      <button class="linklike">Cancel and go back to basket</button>
+    </form>
+  </div>
+</section>
+<%- include('partials/foot') %>

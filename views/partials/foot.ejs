@@ -1,0 +1,29 @@
+</main>
+<% if (!locals.layoutAdmin) { %>
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <div class="footer-brand">
+      <div class="brand-name small">Sākav Natural Farm</div>
+      <p class="muted" data-edit="footer.tagline">A bridge that connects people to the soil, the city to the village, and souls to each other.</p>
+      <p><a href="mailto:<%= contactEmail %>"><%= contactEmail %></a></p>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/shop">Shop</a>
+      <a href="/about">About us</a>
+      <a href="/ninho">Ninho</a>
+      <a href="/journal">Journal</a>
+      <a href="/contact">Visit &amp; contact</a>
+    </nav>
+    <div class="muted small-text footer-pay">
+      <% if (paymentMode === 'practice') { %>
+        <p class="test-note">Practice mode: no real payments are taken.</p>
+      <% } else if (isTestKey) { %>
+        <p class="test-note">Razorpay test mode: no real money moves.</p>
+      <% } %>
+      <p>Online payments by Razorpay: UPI, cards and netbanking.</p>
+    </div>
+  </div>
+</footer>
+<% } %>
+</body>
+</html>

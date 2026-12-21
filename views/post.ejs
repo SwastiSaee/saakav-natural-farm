@@ -1,0 +1,9 @@
+<%- include('partials/head') %>
+<article class="post prose">
+  <p><a href="/journal">← Journal</a></p>
+  <h1><%= post.title %></h1>
+  <p class="muted"><time datetime="<%= post.date %>"><%= post.dateLabel %></time><% if (post.author) { %> · by <%= post.author %><% } %></p>
+  <% if (isAdmin) { %><p class="admin-inline"><a href="/admin/journal/<%= post.id %>" class="btn btn-small">Edit this entry</a></p><% } %>
+  <%- post.body_html %>
+</article>
+<%- include('partials/foot') %>
