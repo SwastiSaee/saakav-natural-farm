@@ -59,6 +59,17 @@ r.get('/journal/:slug', async (req, res) => {
 });
 r.get('/contact', async (req, res) => res.render('contact', { title: 'Visit & contact' }));
 
+// Policy pages (Razorpay asks for these before it allows live payments). Admins can edit them on the page.
+const POLICIES = {
+  shipping: 'Shipping & delivery',
+  refunds: 'Cancellations & refunds',
+  privacy: 'Privacy',
+  terms: 'Terms & conditions',
+};
+for (const [slug, title] of Object.entries(POLICIES)) {
+  r.get('/' + slug, async (req, res) => res.render('policies/' + slug, { title }));
+}
+
 // ---------- shop ----------
 r.get('/shop', async (req, res) => {
   await expireStaleOrders();

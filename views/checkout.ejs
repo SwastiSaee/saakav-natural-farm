@@ -34,6 +34,7 @@
       <label class="check"><input type="checkbox" name="save_details" value="1" checked> Save these details to my account</label>
     <% } %>
     <button class="btn btn-primary btn-wide">Continue to payment · <%= rupees(subtotal + delivery) %></button>
+    <p class="muted small-text agree-note">By placing this order you agree to our <a href="/terms">terms</a>, <a href="/shipping">shipping</a> and <a href="/refunds">refund</a> policies.</p>
   </form>
 
   <aside class="card summary">

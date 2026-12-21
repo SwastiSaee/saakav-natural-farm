@@ -472,3 +472,9 @@ figure.inline-photo { margin: 18px 0; }
 .fssai { font-size: .88rem; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .fssai-mark { font-weight: 700; letter-spacing: .06em; font-size: .74rem; color: var(--leaf-dark); border: 1.5px solid var(--leaf); border-radius: 4px; padding: 1px 6px; }
 .fssai-shop { margin: -6px 0 18px; }
+/* Policy pages and footer policy links */
+.policy h2 { font-size: 1.25rem; margin-top: 1.6em; }
+.policy-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .85rem; }
+.policy-links a { color: var(--muted); text-decoration: none; }
+.policy-links a:hover { color: var(--leaf); text-decoration: underline; }
+.agree-note { text-align: center; margin-top: 10px; }
