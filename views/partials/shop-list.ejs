@@ -1,8 +1,3 @@
-<%- include('partials/head') %>
-<header class="page-intro" data-edit="shop.intro">
-  <h1>Shop</h1>
-  <p class="lead">Grown, dried, milled and made by hand on the farm, in small batches. Pick what you need, pay online, and we will pack it and send it to you.</p>
-</header>
 <% if (fssaiNo) { %><p class="fssai fssai-shop"><span class="fssai-mark">FSSAI</span> Our farm foods are made under FSSAI registration No. <%= fssaiNo %></p><% } %>
 
 <% if (present.length > 1) { %>
@@ -64,4 +59,3 @@
   </ul>
 </section>
 <% }) %>
-<%- include('partials/foot') %>

@@ -1,0 +1,35 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <h1>Website</h1>
+  <a class="btn btn-primary" href="/admin/site/edit/<%= home.id %>#new">New page</a>
+</div>
+<p class="muted">Pick a page to change its text and photos, add to it or move things around. Nothing shows to visitors until you press Publish.</p>
+<%
+  const row = (p) => { %>
+    <tr>
+      <td><a href="/admin/site/edit/<%= p.id %>"><strong><%= p.title %></strong></a><div class="muted small-text"><%= p.kind === 'footer' ? 'At the bottom of every page' : p.url %></div></td>
+      <td>
+        <% if (!p.live) { %><span class="status status-paid">Not published</span>
+        <% } else if (p.has_draft) { %><span class="status status-packed">Unpublished changes</span>
+        <% } else { %><span class="status status-dispatched">On the site</span><% } %>
+      </td>
+      <td class="muted small-text"><%= p.when %></td>
+      <td class="row-links"><% if (p.kind !== 'footer') { %><a href="<%= p.url %>">View</a><% } %><a href="/admin/site/edit/<%= p.id %>">Edit</a></td>
+    </tr>
+<% };
+  const groups = [
+    ['In the menu', pages.filter(p => inMenu.has(p.id) || p.kind === 'home')],
+    ['Not in the menu', pages.filter(p => !inMenu.has(p.id) && p.kind === 'page')],
+    ['Shop policies and footer', pages.filter(p => ['policy', 'footer'].includes(p.kind))],
+  ];
+%>
+<% groups.filter(([, list]) => list.length).forEach(([name, list]) => { %>
+<section class="card">
+  <h2><%= name %></h2>
+  <table class="table pages-table">
+    <thead><tr><th>Page</th><th></th><th>Last changed</th><th></th></tr></thead>
+    <tbody><% list.forEach(row) %></tbody>
+  </table>
+</section>
+<% }) %>
+<%- include('../partials/foot') %>

@@ -50,9 +50,9 @@
       <% } %>
     </div>
     <div class="field">
-      <label for="image">Photo <span class="muted">(JPG, PNG or WebP, up to 4 MB)</span></label>
+      <label for="image">Photo</label>
       <% if (product.image) { %><img src="<%= product.image %>" alt="" class="thumb"><% } %>
-      <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+      <input id="image" name="image" type="file" data-shrink accept="image/jpeg,image/png,image/webp">
     </div>
     <label class="check"><input type="checkbox" name="enquire_only" value="1" <%= product.enquire_only ? 'checked' : '' %>> Price on request: show it, but customers write to you instead of ordering online</label>
     <label class="check"><input type="checkbox" name="active" value="1" <%= product.active ? 'checked' : '' %>> Show in the shop</label>
@@ -87,4 +87,6 @@
   </aside>
   <% } %>
 </div>
+<link rel="stylesheet" href="/js/editor/editor.css">
+<script type="module" src="/js/editor/shrink.js"></script>
 <%- include('../partials/foot') %>

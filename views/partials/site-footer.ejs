@@ -1,0 +1,11 @@
+<div class="wrap footer-end">
+  <% if (locals.fssaiNo) { %><p class="fssai"><span class="fssai-mark">FSSAI</span> Registered food business · No. <%= fssaiNo %></p><% } %>
+  <% if (paymentMode === 'practice') { %>
+    <p class="test-note small-text">Practice mode: no real payments are taken.</p>
+  <% } else if (isTestKey) { %>
+    <p class="test-note small-text">Razorpay test mode: no real money moves.</p>
+  <% } %>
+  <nav class="policy-links" aria-label="Policies">
+    <% policies.forEach(p => { %><a href="<%= p.href %>"><%= p.label %></a><% }) %>
+  </nav>
+</div>

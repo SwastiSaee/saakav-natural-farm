@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
-import { listShopProducts, getProduct, getProductsByIds, saveCustomerAddress, CATEGORIES, categoryKeys } from '../db.js';
+import { getProduct, getProductsByIds, saveCustomerAddress } from '../db.js';
 import { safeNext } from '../auth.js';
-import { listPosts, getPostBySlug } from '../site.js';
+import { getPostBySlug } from '../site.js';
 import {
   placeOrder, StockError, attachRazorpayOrder, markPaid, abandonOrder, getOrder,
   expireStaleOrders, deliveryFor, HOLD_MINUTES,
@@ -43,46 +43,15 @@ async function ownOrder(req) {
   return ok ? o : null;
 }
 
-// ---------- farm pages ----------
-r.get('/', async (req, res) => {
-  await expireStaleOrders();
-  const featured = (await listShopProducts()).filter((p) => !p.enquire_only && p.stock > 0).slice(0, 4);
-  res.render('home', { featured, latest: await listPosts(2) });
-});
-r.get('/about', async (req, res) => res.render('about', { title: 'About us' }));
-r.get('/ninho', async (req, res) => res.render('ninho', { title: 'Ninho, our home' }));
-r.get('/journal', async (req, res) => res.render('journal', { title: 'Journal', posts: await listPosts() }));
+// ---------- journal entries ----------
+// (The farm's own pages, the shop page and the journal page are in routes/pages.js.)
 r.get('/journal/:slug', async (req, res) => {
   const post = await getPostBySlug(req.params.slug);
   if (!post) return res.status(404).render('error', { title: 'Page not found', message: 'We could not find that journal entry.' });
-  res.render('post', { title: post.title, post });
-});
-r.get('/contact', async (req, res) => res.render('contact', { title: 'Visit & contact' }));
-
-// Policy pages (Razorpay asks for these before it allows live payments). Admins can edit them on the page.
-const POLICIES = {
-  shipping: 'Shipping & delivery',
-  refunds: 'Cancellations & refunds',
-  privacy: 'Privacy',
-  terms: 'Terms & conditions',
-};
-for (const [slug, title] of Object.entries(POLICIES)) {
-  r.get('/' + slug, async (req, res) => res.render('policies/' + slug, { title }));
-}
-
-// ---------- shop ----------
-r.get('/shop', async (req, res) => {
-  await expireStaleOrders();
-  const cat = categoryKeys.includes(req.query.c) ? req.query.c : null;
-  const all = await listShopProducts();
-  const present = CATEGORIES.filter((c) => all.some((p) => p.category === c.key));
-  const shown = cat ? all.filter((p) => p.category === cat) : all;
-  const groups = (cat ? CATEGORIES.filter((c) => c.key === cat) : present)
-    .map((c) => ({ ...c, products: shown.filter((p) => p.category === c.key) }))
-    .filter((g) => g.products.length);
-  res.render('shop', { title: 'Shop', groups, present, cat, here: req.originalUrl });
+  res.render('post', { title: post.title, description: post.excerpt, post });
 });
 
+// ---------- basket ----------
 r.post('/cart/add', async (req, res) => {
   const id = Number(req.body.product_id);
   const qty = Math.max(1, Math.min(MAX_QTY, Number(req.body.qty) || 1));

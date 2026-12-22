@@ -3,7 +3,6 @@ import ejs from 'ejs';
 import cookieSession from 'cookie-session';
 import { ROOT } from './root.js';
 import { servePhoto } from './images.js';
-import { applyBlocks } from './site.js';
 import crypto from 'node:crypto';
 import { getCustomer, getSettings, getAdminById, adminSessionKey } from './db.js';
 import { paymentMode, isTestKey, practiceOnline } from './payments.js';
@@ -12,6 +11,7 @@ import shop from './routes/shop.js';
 import account from './routes/account.js';
 import admin from './routes/admin.js';
 import webhooks from './routes/webhooks.js';
+import pages, { loadFrame, lookLocals } from './routes/pages.js';
 
 const app = express();
 const isProd = process.env.NODE_ENV === 'production';
@@ -30,10 +30,10 @@ app.use(express.static(ROOT + 'public', { maxAge: isProd ? '7d' : 0 }));
 // Product photos kept in Netlify Blobs (see images.js).
 app.get('/photos/:name', servePhoto);
 app.use(express.urlencoded({ extended: false, limit: '100kb' }));
-// Page edits from the admin's on-page editor can be bigger than ordinary forms.
+// Whole pages sent by the page editor are bigger than ordinary forms.
 const jsonSmall = express.json({ limit: '50kb' });
-const jsonLarge = express.json({ limit: '400kb' });
-app.use((req, res, next) => (req.path === '/admin/site/save' ? jsonLarge : jsonSmall)(req, res, next));
+const jsonLarge = express.json({ limit: '2mb' });
+app.use((req, res, next) => (req.path.startsWith('/admin/site/') ? jsonLarge : jsonSmall)(req, res, next));
 
 const secret = process.env.SESSION_SECRET;
 if (!secret && isProd) throw new Error('SESSION_SECRET must be set in production');
@@ -84,35 +84,32 @@ app.use(async (req, res, next) => {
     shopNotice: settings.shop_notice,
     contactEmail: settings.contact_email,
     fssaiNo: settings.fssai_no,
-    title: null,
+    title: null, description: null,
+    // The page editor shows its preview in a frame; there the admin bar is left out.
+    framed: req.get('sec-fetch-dest') === 'iframe',
+    ...lookLocals(settings),
   });
+  if (s.adminId && !req.path.startsWith('/admin')) res.set('X-Frame-Options', 'SAMEORIGIN');
   // The trial copy (pretend payments) should not turn up in search results.
   if (practiceOnline) res.set('X-Robots-Tag', 'noindex, nofollow');
   next();
 });
 
-// Pages are shown with the admins' saved text and photo changes swapped in (see site.js).
-app.use((req, res, next) => {
-  const render = res.render.bind(res);
-  res.render = (view, opts = {}, cb) => {
-    if (typeof opts === 'function') { cb = opts; opts = {}; }
-    if (cb) return render(view, opts, cb);
-    render(view, opts, (err, html) => {
-      if (err) return next(err);
-      applyBlocks(html, { admin: res.locals.isAdmin && !res.locals.layoutAdmin })
-        .then((out) => res.send(out), next);
-    });
-  };
+// The menu and footer, which admins edit too.
+app.use(async (req, res, next) => {
+  if (!req.path.startsWith('/admin')) await loadFrame(req, res);
   next();
 });
 
 app.use('/', shop);
 app.use('/account', account);
 app.use('/admin', admin);
+app.use('/', pages); // last: any other address may be a page the farm has made
 
 app.use((req, res) => res.status(404).render('error', { title: 'Page not found', message: 'We could not find that page.' }));
 app.use((err, req, res, _next) => {
   console.error(err);
+  if (res.headersSent) return res.end();
   const message = err.code === 'LIMIT_FILE_SIZE' ? 'That photo is too large (4 MB at most).'
     : err.type === 'entity.parse.failed' || err.type === 'entity.too.large' ? 'That could not be read. Please go back and try again.'
     : 'Something went wrong on our side. Please try again.';
@@ -124,6 +121,8 @@ app.use((err, req, res, _next) => {
     rupees, istDisplay, STATUS_LABELS, CUSTOMER_STATUS, paymentMode, isTestKey, practiceOnline,
     path: l.path ?? req.path, customer: l.customer ?? null, isAdmin: l.isAdmin ?? false, cartCount: l.cartCount ?? 0,
     shopNotice: l.shopNotice ?? '', contactEmail: l.contactEmail ?? 'saakavnaturalfarm@gmail.com', flash: l.flash ?? null,
+    menu: l.menu ?? [], policies: l.policies ?? [], footerHtml: l.footerHtml ?? '', framed: l.framed ?? false, description: null,
+    ...(l.look ? {} : lookLocals({})),
   });
   res.status(status).render('error', { title: 'Something went wrong', message });
 });

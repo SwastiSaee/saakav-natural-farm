@@ -1,0 +1,4 @@
+<%- include('partials/head', { fullBleed: true }) %>
+<% if (writeEntry && !framed) { %><div class="wrap admin-inline"><a href="/admin/journal/new" class="btn btn-small">Write a new entry</a></div><% } %>
+<div class="page-body"><%- body %></div>
+<%- include('partials/foot') %>

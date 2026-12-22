@@ -68,24 +68,37 @@ This adds another admin or changes a password.
 | `src/schema.js` | The tables, for SQLite and for Postgres |
 | `src/db.js` | Product, customer, admin and settings queries |
 | `src/orders.js` | Stock holds, payments, cancellations, order and report queries |
-| `src/images.js` | Product photos: `public/uploads/` locally, Supabase Storage online |
+| `src/pages.js` | The website's pages: cleaning, drafts, publishing, versions, the menu, the photo library, the look |
+| `src/content/pages.js`, `policies.js` | The first set of pages, copied into the database once |
+| `src/images.js` | Uploaded photos: `public/uploads/` locally, Supabase Storage online |
 | `src/payments.js` | Razorpay order creation and signature checks |
 | `src/content/journal.js` | Journal posts |
-| `src/routes/` | Shop, account, admin and webhook routes |
+| `src/routes/` | Shop, account, admin and webhook routes; `pages.js` shows the pages, `site-admin.js` is what the editor talks to |
 | `views/` | Page templates (EJS) |
+| `public/js/blocks.js` | Draws a page's blocks, on the server and in the editor |
+| `public/js/editor/` | The page editor (starts at `main.js`) and the journal entry form (`entry.js`) |
 | `public/` | Styles, scripts, images (served straight from Vercel's CDN online) |
 
 Stock changes are conditional updates (`... WHERE stock >= ?`), so two people buying the last packet at the same moment cannot both get it, on SQLite or Postgres.
 
 ## Editing the website (admins)
 
-Sign in at `/admin/login`, then open any page of the site. A dark bar at the top says "Signed in as admin".
-- **Edit this page**: text that can be changed gets a dashed outline, photos a dashed orange border. Click into text and type; the toolbar does headings, bold, italics, lists, links and adding photos. Click a photo to replace it. Press **Save changes**, or **Cancel** to throw the edits away. Pasted text arrives without outside formatting.
-- **Restore original**: on a part you have changed before, puts back the original text or photo.
-- **Journal**: Farm admin → Journal, or "Write a new entry" on the Journal page. Entries have a title, date, author, summary, cover photo and the text with photos. A "short note" shows just its title on the Journal page.
+Sign in at `/admin/login`. Then either open any page of the site and press **Edit this page** in the dark bar at the top, or go to Farm admin → **Website** for the list of all pages.
+
+- **Change text**: click it and type. The bar above it does headings, bold, colours, lists, links and lining up. Pasted text arrives without outside formatting.
+- **Add something**: drag it from **Add** on the right, press the round **+** under whatever is selected, or drop photos from the computer straight onto the page. There is text, photos, galleries and slideshows, cards (people, animals), buttons, fold-out questions, videos, maps, products from the shop and journal entries.
+- **A new animal or person**: on Home or About us, press **+ Add a card**, type the name and a few words, and press **Add a photo**. The animals are on both pages; changing one and publishing changes the other too.
+- **Move things**: drag by the handle, or use the arrows. Dropping something at the left or right edge of something else puts them side by side; drag the line between them to change the widths. Whole sections move with the small bar at the left edge, which also sets the background.
+- **New page**: **Pages** → New page. Pick a starting layout and whether it goes in the menu. Drag pages in the list to reorder the menu, or to the right to put one under another. Renaming a page's address keeps old links working.
+- **Look**: the site's main colour, heading style, name and logo.
+- **Publish**: everything is saved as a draft while you work. Visitors see nothing until you press **Publish**. (Menu order and Look apply straight away.) **···** → Earlier versions brings back how a page was; deleted pages wait in the bin under Pages.
+- Photos straight off a phone are fine: big ones are made smaller before they are sent.
+- **Journal**: Farm admin → Journal, or "Write a new entry" on the Journal page. A "short note" shows just its title on the Journal page.
 - Products, prices, stock and the notice bar are under Farm admin as before.
 
-How it works: elements in the views marked `data-edit="key"` (text) or `data-edit-img="key"` (photo) are editable. Saved changes live in the `site_blocks` table and are swapped in when a page is shown (`src/site.js`); everything an admin saves is cleaned down to simple formatting first. Journal entries are in the `posts` table; `src/content/journal.js` only holds the first ones, which the setup script copies in. Signing in is tied to the admin's current password, so changing a password (`npm run create-admin`) signs out every session.
+How it works: a page is JSON made of sections, rows, columns and blocks, stored in the `pages` table with a published copy and a draft. `public/js/blocks.js` turns it into HTML both on the server and in the editor, so the two always match. Everything an admin saves is cleaned on the server first (`cleanDoc` in `src/pages.js`, `cleanHtml` in `src/site.js`). The tables and the first set of pages (`src/content/pages.js`) are created by themselves the first time the new code runs, including anything changed earlier with the older editing tool (`site_blocks`). After that the pages live in the database, and changing `src/content/pages.js` does nothing.
+
+Journal entries are in the `posts` table; `src/content/journal.js` only holds the first ones, which the setup script copies in. Signing in is tied to the admin's current password, so changing a password (`npm run create-admin`) signs out every session.
 
 ## Going online
 
@@ -95,7 +108,7 @@ Vercel's free plan does not allow commercial use, so the plan is **Netlify** (it
 - `netlify.toml` serves `public/` directly and sends every other request to `netlify/functions/app.mjs`, which runs the Express app. Product photos go to **Netlify Blobs** and are served from `/photos/...`.
 - Environment variables: the database connection (`DATABASE_URL`, or `SUPABASE_DATABASE_URL` as Netlify's Supabase extension names it), `SESSION_SECRET` (long random), `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`. Before Razorpay is ready, `ALLOW_PRACTICE_PAYMENTS=1` runs a trial copy with a banner on every page.
 - Free plan: 300 credits a month. A production deploy costs 15, 10,000 page/file requests cost 2, 1 GB of traffic costs 20. If credits run out the site stops until next month, so deploy in batches rather than after every small change.
-- Requests are limited to 6 MB, so product photos are limited to 4 MB.
+- Requests are limited to 6 MB, so photos are made smaller in the browser before they are sent (4 MB at most).
 - `netlify/functions/keep-awake.mjs` runs every 6 hours: it touches the database so a free Supabase project is never paused for being idle, and releases unpaid stock holds even when nobody visits. Netlify only runs it on the published site.
 
 ### Database

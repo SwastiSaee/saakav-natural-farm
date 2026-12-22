@@ -23,16 +23,16 @@
     <textarea id="excerpt" name="excerpt" rows="2"><%= post.excerpt || '' %></textarea>
   </div>
   <div class="field">
-    <label for="cover">Cover photo <span class="muted">(JPG, PNG or WebP, up to 4 MB)</span></label>
+    <label for="cover">Cover photo <span class="muted">(optional)</span></label>
     <% if (post.cover) { %>
       <img src="<%= post.cover %>" alt="" class="thumb">
       <label class="check"><input type="checkbox" name="remove_cover" value="1"> Remove the cover photo</label>
     <% } %>
-    <input id="cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp">
+    <input id="cover" name="cover" type="file" data-shrink accept="image/jpeg,image/png,image/webp">
   </div>
   <div class="field <%= errors.body_html ? 'has-error' : '' %>">
     <label id="body-label">The entry</label>
-    <div class="hint">Type as you would in an email. Use the buttons for headings, bold, lists, links and photos.</div>
+    <div class="hint">Type as you would in an email. Use the buttons for headings, bold, lists, links and photos, or drag photos straight in. Click a photo to change it.</div>
     <div class="rich prose" data-rich-for="body_html" aria-labelledby="body-label"><%- post.body_html || '<p></p>' %></div>
     <input type="hidden" name="body_html" value="">
     <% if (errors.body_html) { %><div class="error-text"><%= errors.body_html %></div><% } %>
@@ -45,5 +45,7 @@
   <button class="btn btn-danger btn-small">Delete this entry</button>
 </form>
 <% } %>
-<script src="/edit.js" defer></script>
+<link rel="stylesheet" href="/js/editor/editor.css">
+<script type="module" src="/js/editor/entry.js"></script>
+<script type="module" src="/js/editor/shrink.js"></script>
 <%- include('../partials/foot') %>

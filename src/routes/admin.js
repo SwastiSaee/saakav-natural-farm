@@ -1,9 +1,8 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { saveImage } from '../images.js';
-import {
-  saveBlocks, listPosts, getPost, createPost, updatePost, deletePost, validDate, cleanHtml,
-} from '../site.js';
+import { listPosts, getPost, createPost, updatePost, deletePost, validDate, cleanHtml } from '../site.js';
+import site from './site-admin.js';
 import {
   getAdminByUsername, adminSessionKey, listAllProducts, getProduct, createProduct, updateProduct, setStock,
   stockHistory, getSetting, setSetting, CATEGORIES, categoryKeys,
@@ -55,13 +54,20 @@ r.post('/logout', async (req, res) => { req.session.adminId = null; req.session.
 
 // Everything below needs the admin to be signed in.
 r.use(async (req, res, next) => {
-  if (!req.session.adminId) return res.redirect('/admin/login?next=' + encodeURIComponent(req.originalUrl));
+  const fromEditor = req.path.startsWith('/site/') && (req.method === 'POST' || !req.accepts('html'));
+  if (!req.session.adminId) {
+    if (fromEditor) return res.status(401).json({ error: 'You have been signed out.', signedOut: true });
+    return res.redirect('/admin/login?next=' + encodeURIComponent(req.originalUrl));
+  }
   res.locals.layoutAdmin = true;
   res.locals.CATEGORIES = CATEGORIES;
   res.set('Cache-Control', 'no-store');
-  await expireStaleOrders();
+  if (!fromEditor) await expireStaleOrders();
   next();
 });
+
+// The website's pages and the page editor.
+r.use('/site', site);
 
 // ---------- dashboard ----------
 r.get('/', async (req, res) => {
@@ -301,32 +307,6 @@ r.post('/settings', async (req, res) => {
   await setSetting('fssai_no', fssai);
   req.flash('ok', 'Settings saved.');
   res.redirect('/admin/settings');
-});
-
-// ---------- editing the website ----------
-// The on-page editor (public/edit.js) sends changed text and photos here as JSON.
-r.post('/site/save', async (req, res) => {
-  const { texts, images, reset } = req.body || {};
-  const isObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
-  if ((texts && !isObj(texts)) || (images && !isObj(images)) || (reset && !Array.isArray(reset))) {
-    return res.status(400).json({ error: 'Those changes could not be read.' });
-  }
-  try {
-    const done = await saveBlocks({ texts: texts || {}, images: images || {}, reset: reset || [] });
-    res.json({ ok: true, ...done });
-  } catch (e) {
-    res.status(400).json({ error: e.message || 'Could not save.' });
-  }
-});
-
-// A photo for the page or a journal entry: stored like product photos, the address is sent back.
-r.post('/site/photo', (req, res) => {
-  upload.single('image')(req, res, async (err) => {
-    if (err) return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'That photo is too large (4 MB at most).' : 'That file could not be read.' });
-    const url = req.file && (await saveImage(req.file));
-    if (!url) return res.status(400).json({ error: 'Please choose a JPEG, PNG or WebP photo.' });
-    res.json({ url });
-  });
 });
 
 // ---------- journal ----------

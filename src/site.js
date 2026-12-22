@@ -1,25 +1,22 @@
-// Editing the website from the website, for admins.
-//
-// Page text: any element in a view marked data-edit="some.key" can be edited in place.
-// What the admin saves is kept in site_blocks and swapped in when the page is shown;
-// until then the text written in the view is what people see. Photos work the same way
-// with data-edit-img="some.key" (an <img>, or any element whose background is the photo).
-//
+// Cleaning what admins write, and the journal. (The website's pages are in pages.js.)
 // Journal entries live in the posts table; the original ones are copied in by the setup script.
 import { parse, NodeType } from 'node-html-parser';
-import { one, all, run, tx, nowSql } from './dbclient.js';
+import { one, all, run, nowSql } from './dbclient.js';
 
 // ---------- cleaning what admins save ----------
 const BLOCK_TAGS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'blockquote', 'figure', 'figcaption', 'div', 'hr', 'footer']);
 const INLINE_TAGS = new Set(['strong', 'b', 'em', 'i', 'u', 'a', 'span', 'small', 'br', 'img', 'time']);
 const DROP_WITH_CONTENT = new Set(['script', 'style', 'iframe', 'object', 'embed', 'template', 'noscript', 'svg', 'math', 'form', 'input', 'button', 'select', 'textarea', 'head', 'title', 'meta', 'link']);
 const VOID = new Set(['br', 'hr', 'img']);
-const CLASSES = new Set(['lead', 'muted', 'small-text', 'aka', 'marathi', 'big-link', 'section-title', 'pair', 'inline-photo']);
+const CLASSES = new Set([
+  'lead', 'muted', 'small-text', 'aka', 'marathi', 'big-link', 'section-title', 'pair', 'inline-photo', 'contact-email',
+  'ta-center', 'ta-right', 'c-leaf', 'c-soil', 'c-red', 'c-muted', // alignment and colours from the text toolbar
+]);
 
 const escText = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = (s) => escText(s).replace(/"/g, '&quot;');
 
-const safeHref = (h) => {
+export const safeHref = (h) => {
   h = String(h || '').trim();
   if (/^(https?:|mailto:|tel:)/i.test(h)) return h;
   if (/^[/#?]/.test(h) && !h.startsWith('//')) return h;
@@ -71,61 +68,6 @@ export function cleanHtml(html, { inline = false } = {}) {
   return root.childNodes.map((c) => cleanNode(c, inline)).join('').trim();
 }
 
-// ---------- page text and photos ----------
-const KEY = /^[a-z0-9][a-z0-9.-]{0,59}$/;
-export const validKey = (k) => KEY.test(String(k || ''));
-
-export async function getBlocks() {
-  const rows = await all('SELECT key, value FROM site_blocks');
-  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
-}
-
-// texts: { key: html }, images: { key: url }, reset: [key]
-export async function saveBlocks({ texts = {}, images = {}, reset = [] }) {
-  const writes = [];
-  for (const [key, html] of Object.entries(texts)) {
-    if (!validKey(key)) throw new Error('Bad block name');
-    writes.push([`t:${key}`, cleanHtml(html.html ?? html, { inline: !!html.inline })]);
-  }
-  for (const [key, url] of Object.entries(images)) {
-    if (!validKey(key)) throw new Error('Bad photo name');
-    const safe = safeImageUrl(url);
-    if (!safe) throw new Error('That photo address is not allowed');
-    writes.push([`i:${key}`, safe]);
-  }
-  const resets = reset.filter(validKey);
-  await tx(async () => {
-    for (const [key, value] of writes) {
-      await run('INSERT INTO site_blocks (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at', key, value, nowSql());
-    }
-    for (const key of resets) await run('DELETE FROM site_blocks WHERE key IN (?, ?)', `t:${key}`, `i:${key}`);
-  });
-  return { saved: writes.length, reset: resets.length };
-}
-
-// Swaps saved edits into a rendered page. Admins also get markers for what has been changed.
-export async function applyBlocks(html, { admin = false } = {}) {
-  if (!html.includes('data-edit')) return html;
-  const blocks = await getBlocks();
-  if (!Object.keys(blocks).length && !admin) return html;
-  const root = parse(html, { comment: true, blockTextElements: { script: true, noscript: true, style: true, pre: true } });
-  for (const el of root.querySelectorAll('[data-edit]')) {
-    const v = blocks[`t:${el.getAttribute('data-edit')}`];
-    if (v !== undefined) {
-      el.set_content(v);
-      if (admin) el.setAttribute('data-edited', '1');
-    }
-  }
-  for (const el of root.querySelectorAll('[data-edit-img]')) {
-    const v = blocks[`i:${el.getAttribute('data-edit-img')}`];
-    if (v === undefined) continue;
-    if (el.rawTagName.toLowerCase() === 'img') el.setAttribute('src', v);
-    else el.setAttribute('style', `background-image: url('${v}')`);
-    if (admin) el.setAttribute('data-edited', '1');
-  }
-  return root.toString();
-}
-
 // ---------- journal ----------
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const dateLabelFor = (d) => {
@@ -134,7 +76,7 @@ export const dateLabelFor = (d) => {
 };
 export const validDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && !Number.isNaN(Date.parse(d));
 
-const slugify = (t) => String(t).toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_-]+/g, '-').slice(0, 60) || 'entry';
+export const slugify = (t) => String(t).toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_-]+/g, '-').slice(0, 60) || 'entry';
 
 const POST_COLS = 'id, slug, title, post_date, date_label, author, cover, excerpt, is_note';
 const shape = (p) => p && ({ ...p, date: p.post_date, dateLabel: p.date_label, note: !!p.is_note });

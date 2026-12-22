@@ -95,7 +95,7 @@ async function postgresBackend() {
     one: async (q, p) => (await conn().unsafe(toDollar(q), clean(p)))[0],
     run: async (q, p) => ({ changes: (await conn().unsafe(toDollar(q), clean(p))).count }),
     tx: (fn) => (inTx.getStore() ? fn() : sql.begin((t) => inTx.run(t, fn))),
-    setup: async () => { await sql.unsafe(POSTGRES_SCHEMA); },
+    setup: async () => { await conn().unsafe(POSTGRES_SCHEMA); },
     close: () => sql.end({ timeout: 5 }),
   };
 }

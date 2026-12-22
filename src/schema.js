@@ -102,6 +102,41 @@ CREATE TABLE IF NOT EXISTS posts (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%S', 'now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%S', 'now'))
 );
+-- The website's pages (see pages.js). draft and published hold the page as JSON.
+CREATE TABLE IF NOT EXISTS pages (
+  id           INTEGER PRIMARY KEY,
+  slug         TEXT NOT NULL UNIQUE,
+  title        TEXT NOT NULL,
+  menu_label   TEXT,
+  description  TEXT,
+  kind         TEXT NOT NULL DEFAULT 'page',
+  draft        TEXT,
+  published    TEXT,
+  rev          INTEGER NOT NULL DEFAULT 1,
+  published_at TEXT,
+  deleted_at   TEXT,
+  created_at   TEXT NOT NULL,
+  updated_at   TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS page_versions (
+  id         INTEGER PRIMARY KEY,
+  page_id    INTEGER NOT NULL REFERENCES pages(id) ON DELETE CASCADE,
+  doc        TEXT NOT NULL,
+  note       TEXT,
+  author     TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS page_versions_page ON page_versions(page_id);
+CREATE TABLE IF NOT EXISTS page_redirects (
+  slug    TEXT PRIMARY KEY,
+  page_id INTEGER NOT NULL REFERENCES pages(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS media (
+  id         INTEGER PRIMARY KEY,
+  url        TEXT NOT NULL UNIQUE,
+  name       TEXT,
+  created_at TEXT NOT NULL
+);
 `;
 
 // Columns added after the first version, for older local databases.
@@ -215,6 +250,41 @@ CREATE TABLE IF NOT EXISTS posts (
   created_at TEXT NOT NULL DEFAULT ${NOW},
   updated_at TEXT NOT NULL DEFAULT ${NOW}
 );
+-- The website's pages (see pages.js). draft and published hold the page as JSON.
+CREATE TABLE IF NOT EXISTS pages (
+  id           ${ID},
+  slug         TEXT NOT NULL UNIQUE,
+  title        TEXT NOT NULL,
+  menu_label   TEXT,
+  description  TEXT,
+  kind         TEXT NOT NULL DEFAULT 'page',
+  draft        TEXT,
+  published    TEXT,
+  rev          INTEGER NOT NULL DEFAULT 1,
+  published_at TEXT,
+  deleted_at   TEXT,
+  created_at   TEXT NOT NULL,
+  updated_at   TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS page_versions (
+  id         ${ID},
+  page_id    INTEGER NOT NULL REFERENCES pages(id) ON DELETE CASCADE,
+  doc        TEXT NOT NULL,
+  note       TEXT,
+  author     TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS page_versions_page ON page_versions(page_id);
+CREATE TABLE IF NOT EXISTS page_redirects (
+  slug    TEXT PRIMARY KEY,
+  page_id INTEGER NOT NULL REFERENCES pages(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS media (
+  id         ${ID},
+  url        TEXT NOT NULL UNIQUE,
+  name       TEXT,
+  created_at TEXT NOT NULL
+);
 -- Supabase exposes tables in the public schema through its REST API unless row level
 -- security is on. The site talks to Postgres directly, so switch it on with no policies:
 -- nothing is readable or writable through the public API keys.
@@ -227,4 +297,8 @@ ALTER TABLE admins      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE settings    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE site_blocks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE posts       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pages          ENABLE ROW LEVEL SECURITY;
+ALTER TABLE page_versions  ENABLE ROW LEVEL SECURITY;
+ALTER TABLE page_redirects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE media          ENABLE ROW LEVEL SECURITY;
 `;

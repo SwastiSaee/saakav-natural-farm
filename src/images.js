@@ -4,7 +4,7 @@
 //     served back through /photos/<name>
 //   - elsewhere with SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY: a public Supabase Storage bucket
 import crypto from 'node:crypto';
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir, rm } from 'node:fs/promises';
 import { ROOT } from './root.js';
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
@@ -57,6 +57,18 @@ export async function saveImage(file) {
       await mkdir(UPLOAD_DIR, { recursive: true });
       await writeFile(UPLOAD_DIR + name, file.buffer);
       return '/uploads/' + name;
+  }
+}
+
+/** Delete a photo saved by saveImage. Anything else (photos that came with the site) is left alone. */
+export async function deleteImage(url) {
+  const name = String(url).split('/').pop();
+  if (!NAME.test(name)) return;
+  if (url === '/uploads/' + name) await rm(UPLOAD_DIR + name, { force: true });
+  else if (url === '/photos/' + name && photoStore() === 'netlify-blobs') await (await blobs()).delete(name);
+  else if (usingSupabaseStorage && url.startsWith(`${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/`)) {
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${name}`, { method: 'DELETE', headers: { Authorization: `Bearer ${SERVICE_KEY}`, apikey: SERVICE_KEY } });
+    if (!res.ok && res.status !== 404) throw new Error(`Photo could not be deleted (${res.status})`);
   }
 }
 
