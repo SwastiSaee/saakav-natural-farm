@@ -120,7 +120,7 @@ Vercel's free plan does not allow commercial use, so the plan is **Netlify** (it
 ### Where it lives now
 - Site: https://saakav-natural-farm.netlify.app on Saee's Netlify team (free plan). Code runs in US East (Ohio); the free plan can't move it to Mumbai.
 - Database: Supabase project `saakav-natural-farm` (organisation "Sākav Natural Farm", free plan), East US (Ohio), next to the site's code. The public Data API is switched off; the site connects directly through the transaction pooler.
-- Code: private GitHub repository `SwastiSaee/saakav-natural-farm` (branch `main`). **Netlify is connected to it: every push to `main` publishes the site.** Other branches and pull requests are not built. Netlify reads the repository with a read-only deploy key.
+- Code: public GitHub repository `SwastiSaee/saakav-natural-farm` (branch `main`). Anyone can read it, but only people Saee has invited can change it. It is public because Netlify's free plan only publishes pushes to a private repository when they come from the account that owns the site. **Netlify is connected to it: every push to `main` publishes the site.** Other branches and pull requests are not built. Netlify reads the repository with a read-only deploy key.
 - To publish from this folder without GitHub: `BROWSER=none npx netlify-cli deploy --prod`. Push the same code too, or the next push will undo it.
 - Real Razorpay keys have been in Netlify since 30 December 2026 (Production only). Without them the site turns back into a trial copy: pretend payments, a notice on every page, and hidden from search engines.
 

@@ -19,6 +19,7 @@ Products, prices, stock, orders, page text and photos, journal entries and setti
 ## Rules
 
 - Never commit, print or ask for keys or passwords. They are in Netlify's environment variables and in `.env` (not in Git).
+- **This repository is public: anyone can read every file and every old version.** Never commit customer details, orders, a copy of the database, private notes or family phone numbers. Add files by name, not with `git add -A`. If something private does get pushed, say so at once: deleting it later does not remove it from the history.
 - Do not change or delete live orders, customers or other live data unless asked for exactly that.
 - The code runs on SQLite (this computer) and Postgres (online). A database change must work on both, run by itself when the new code starts, be safe to run twice, and keep what the family has written. `src/old-site-photos.js` is an example.
 - Customers can always order without signing in. Everything for running the farm stays behind the admin login.
