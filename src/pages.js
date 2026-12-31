@@ -6,6 +6,7 @@ import { one, all, run, tx, nowSql, setupSchema, usingPostgres } from './dbclien
 import { cleanHtml, safeHref, safeImageUrl, slugify } from './site.js';
 import { getSettings, setSetting } from './db.js';
 import { firstPages } from './content/pages.js';
+import { addOldSitePhotos } from './old-site-photos.js';
 import { TYPES, SECTION, ROW_VA, newId, makeBlock, makeCol, makeRow, makeSection, eachBlock, spotsOf } from '../public/js/blocks.js';
 
 export class PageError extends Error {
@@ -85,6 +86,11 @@ async function prepare() {
     const { t } = await one("SELECT to_regclass('public.pages') AS t");
     if (!t) await tx(async () => { await run('SELECT pg_advisory_xact_lock(727001)'); await setupSchema(); });
   }
+  await makeFirstPages();
+  await addOldSitePhotos(cleanDoc);
+}
+
+async function makeFirstPages() {
   if (Number((await one('SELECT COUNT(*) AS n FROM pages')).n)) return;
   await tx(async () => {
     if (usingPostgres) await run('SELECT pg_advisory_xact_lock(727001)'); // two servers starting at once

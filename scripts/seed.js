@@ -8,6 +8,7 @@ import { ensureBucket, BUCKET } from '../src/images.js';
 import { hashPassword } from '../src/auth.js';
 import { seedPosts } from '../src/site.js';
 import { journal } from '../src/content/journal.js';
+import { productPhoto } from '../src/old-site-photos.js';
 
 await setupSchema();
 console.log(usingPostgres ? 'Postgres tables are ready.' : 'SQLite database is ready.');
@@ -52,7 +53,7 @@ if ((await listAllProducts()).length === 0) {
     }),
   ];
   for (const [i, p] of products.entries()) {
-    await createProduct({ ...p, price_paise: p.price ? p.price * 100 : 0, enquire_only: !p.price, active: true, sort: i });
+    await createProduct({ ...p, price_paise: p.price ? p.price * 100 : 0, enquire_only: !p.price, active: true, sort: i, image: productPhoto(p.name) });
   }
   console.log(`Added ${products.length} products from the farm's list.`);
 }

@@ -98,6 +98,8 @@ Sign in at `/admin/login`. Then either open any page of the site and press **Edi
 
 How it works: a page is JSON made of sections, rows, columns and blocks, stored in the `pages` table with a published copy and a draft. `public/js/blocks.js` turns it into HTML both on the server and in the editor, so the two always match. Everything an admin saves is cleaned on the server first (`cleanDoc` in `src/pages.js`, `cleanHtml` in `src/site.js`). The tables and the first set of pages (`src/content/pages.js`) are created by themselves the first time the new code runs, including anything changed earlier with the older editing tool (`site_blocks`). After that the pages live in the database, and changing `src/content/pages.js` does nothing.
 
+The old Google Site's photos are in `public/images/products`, `ninho` and `family`. `src/old-site-photos.js` puts them in place once per database (it fills empty spots only, and saves a version of each page first).
+
 Journal entries are in the `posts` table; `src/content/journal.js` only holds the first ones, which the setup script copies in. Signing in is tied to the admin's current password, so changing a password (`npm run create-admin`) signs out every session.
 
 ## Going online
@@ -130,6 +132,6 @@ Online, unpaid holds are released whenever someone opens the shop, basket or adm
 ## Before going live
 
 - Set real stock counts (the seed puts 10 of each priced item, 1 of each crochet piece) and real prices for the "price on request" items.
-- Add the photos listed in PHOTOS-NEEDED.md.
+- Add the few photos still listed in PHOTOS-NEEDED.md.
 - Live Razorpay keys and the webhook; remove `ALLOW_PRACTICE_PAYMENTS`.
 - Decide delivery charges and serviceable pincodes (Admin → Settings has the delivery charge).
