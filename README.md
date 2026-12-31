@@ -117,12 +117,12 @@ Vercel's free plan does not allow commercial use, so the plan is **Netlify** (it
 - Supabase: create a project, copy the **Transaction pooler** connection string (port 6543), then from this computer run `DATABASE_URL='postgresql://...' npm run setup` (tables with row level security on, admin login from `.env`, the product list). Free projects pause after a week with little activity; restoring is a click in the Supabase dashboard.
 - Neon works the same way with its connection string.
 
-### Where it lives now (trial copy)
+### Where it lives now
 - Site: https://saakav-natural-farm.netlify.app on Saee's Netlify team (free plan). Code runs in US East (Ohio); the free plan can't move it to Mumbai.
 - Database: Supabase project `saakav-natural-farm` (organisation "Sākav Natural Farm", free plan), East US (Ohio), next to the site's code. The public Data API is switched off; the site connects directly through the transaction pooler.
-- Code: private GitHub repository `SwastiSaee/saakav-natural-farm` (branch `main`). Netlify is not connected to it, so pushing does not publish anything.
-- Publish from this folder with `BROWSER=none npx netlify-cli deploy --prod`.
-- The trial copy tells search engines not to list it (`X-Robots-Tag: noindex`) until real Razorpay keys are added.
+- Code: private GitHub repository `SwastiSaee/saakav-natural-farm` (branch `main`). **Netlify is connected to it: every push to `main` publishes the site.** Other branches and pull requests are not built. Netlify reads the repository with a read-only deploy key.
+- To publish from this folder without GitHub: `BROWSER=none npx netlify-cli deploy --prod`. Push the same code too, or the next push will undo it.
+- Real Razorpay keys have been in Netlify since 30 December 2026 (Production only). Without them the site turns back into a trial copy: pretend payments, a notice on every page, and hidden from search engines.
 
 ### Razorpay webhook
 `https://<your domain>/webhooks/razorpay` for `payment.captured` and `order.paid`.
@@ -133,5 +133,5 @@ Online, unpaid holds are released whenever someone opens the shop, basket or adm
 
 - Set real stock counts (the seed puts 10 of each priced item, 1 of each crochet piece) and real prices for the "price on request" items.
 - Add the few photos still listed in PHOTOS-NEEDED.md.
-- Live Razorpay keys and the webhook; remove `ALLOW_PRACTICE_PAYMENTS`.
+- Place one small real order and refund it, to be sure live payments work. Then remove `ALLOW_PRACTICE_PAYMENTS` from Netlify.
 - Decide delivery charges and serviceable pincodes (Admin → Settings has the delivery charge).

@@ -2,6 +2,11 @@
 [build]
   publish = "public"
   command = "echo 'no build step'"
+  # Only main is built. Preview copies would run against the farm's real database. (0 = skip, 1 = build)
+  ignore = "test \"$CONTEXT\" != production"
+
+[build.environment]
+  NODE_VERSION = "24"
 
 [functions]
   directory = "netlify/functions"
