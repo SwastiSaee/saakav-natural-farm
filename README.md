@@ -55,11 +55,11 @@ With either, orders above a chosen amount can be free.
 The farm gets an email for every paid order and every "Ask us" question. An order's email has the name, town, items and total; the address and phone number stay in Admin. The emails are sent through the farm's own Gmail account, so no other company sees them.
 
 To switch it on (once):
-1. Sign in to the farm's Google account, turn on **2-Step Verification**, then make an app password at https://myaccount.google.com/apppasswords.
-2. In Netlify → Project configuration → Environment variables, add `GMAIL_USER` (the farm's Gmail address) and `GMAIL_APP_PASSWORD` (the 16 letters), both for Production. They take effect with the next deploy (Deploys → Trigger deploy).
+1. Sign in to the farm's Google account (saakavnaturalfarm@gmail.com), turn on **2-Step Verification**, then make an app password at https://myaccount.google.com/apppasswords.
+2. In Netlify → Project configuration → Environment variables, add `GMAIL_APP_PASSWORD` (the 16 letters) for Production. It takes effect with the next deploy (Deploys → Trigger deploy).
 3. In Admin → Settings, choose who gets the emails and press **Send a test email**.
 
-Without these, nothing is sent and everything else works the same. If an email fails, the order still goes through, and the timed job tries the email again for a day (`src/notify.js`).
+Without it, nothing is sent and everything else works the same. If an email fails, the order still goes through, and the timed job tries the email again for a day (`src/notify.js`).
 
 ## Payments (Razorpay)
 
@@ -144,8 +144,8 @@ Vercel's free plan does not allow commercial use, so the plan is **Netlify** (it
 
 ### Netlify
 - `netlify.toml` serves `public/` directly and sends every other request to `netlify/functions/app.mjs`, which runs the Express app. Product photos go to **Netlify Blobs** and are served from `/photos/...`.
-- Environment variables: the database connection (`DATABASE_URL`, or `SUPABASE_DATABASE_URL` as Netlify's Supabase extension names it), `SESSION_SECRET` (long random), `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, and `GMAIL_USER` and `GMAIL_APP_PASSWORD` for the emails to the farm. Before Razorpay is ready, `ALLOW_PRACTICE_PAYMENTS=1` runs a trial copy with a banner on every page.
-- Free plan: 300 credits a month. A production deploy costs 15, 10,000 page/file requests cost 2, 1 GB of traffic costs 20. If credits run out the site stops until next month, so deploy in batches rather than after every small change.
+- Environment variables: the database connection (`DATABASE_URL`, or `SUPABASE_DATABASE_URL` as Netlify's Supabase extension names it), `SESSION_SECRET` (long random), `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, and `GMAIL_APP_PASSWORD` for the emails to the farm. Before Razorpay is ready, `ALLOW_PRACTICE_PAYMENTS=1` runs a trial copy with a banner on every page.
+- The account is older than Netlify's monthly credits, so publishing often is fine.
 - Requests are limited to 6 MB, so photos are made smaller in the browser before they are sent (4 MB at most).
 - `netlify/functions/keep-awake.mjs` runs every 6 hours: it touches the database so a free Supabase project is never paused for being idle, releases unpaid stock holds even when nobody visits, and tries again with emails that did not go out. Netlify only runs it on the published site.
 

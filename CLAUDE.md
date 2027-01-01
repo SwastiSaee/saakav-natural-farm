@@ -4,11 +4,11 @@ Order website for a small family farm: https://saakav-natural-farm.netlify.app. 
 
 ## Publishing: always push to main
 
-- When a change is done and tested, commit it to `main` and push to `origin main`. Do not leave it on another branch or open a pull request unless asked.
-- If the session started on another branch, bring the work into `main` (`git fetch origin && git checkout main && git pull && git merge <branch>`) and push `main`. If pushing to `main` is refused, open a pull request into `main` and tell the user, in plain words, to press Merge on it.
+- When a change is done and tested, commit it to `main` and push to `origin main`. Do not leave it on another branch. Do not ask before pushing or merging: being asked for a change is the go-ahead to put it live.
+- If the session started on another branch, bring the work into `main` (`git fetch origin && git checkout main && git pull && git merge <branch>`) and push `main`. If pushing to `main` is refused, open a pull request into `main` and merge it yourself, without asking first. If that is refused too, tell the user, in plain words, to press Merge on it.
 - **Every push to `main` goes live by itself**: Netlify builds it in about a minute. There is no other publish step.
 - The shop takes real money, so test first (below) and never push something half done.
-- Each push to `main` uses 15 of the 300 free Netlify credits a month, and the site stops if they run out. Put everything from one request into a single push.
+- There is no limit to save pushes for: the farm's Netlify account is older than Netlify's monthly credits.
 - After pushing, wait a minute or two, open the live site and check the change is there. If it is not, say so: the deploy may be waiting for approval in Netlify, or may have failed (a failed deploy leaves the old version up).
 - To undo: `git revert` the commit and push, or in Netlify → Deploys open an earlier one and press "Publish deploy".
 
