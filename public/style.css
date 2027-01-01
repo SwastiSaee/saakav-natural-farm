@@ -107,6 +107,24 @@ code { font-size: .88em; background: var(--soil-tint); padding: 1px 5px; border-
 .product-name { font-size: 1.15rem; margin: 0; }
 .product-local { color: var(--muted); font-size: .92rem; margin-top: 2px; }
 .product-desc { color: #4a4840; font-size: .92rem; margin: 8px 0 0; }
+.product-more { align-self: flex-start; margin-top: 8px; font-size: .88rem; text-align: left; }
+.product-note { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow-y: auto; margin: auto; padding: 22px 24px; background: var(--paper); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: .95rem; overflow-wrap: break-word; }
+.product-note::backdrop { background: rgba(20, 18, 16, .5); }
+.product-note h3 { margin: 0 36px 4px 0; font-size: 1.3rem; }
+.product-note h4 { margin: 16px 0 6px; font-size: 1rem; }
+.product-note ul { margin: 0; padding-left: 18px; list-style: disc; }
+.product-note li { margin-bottom: 6px; }
+.product-note p { margin: 14px 0 0; font-size: .85rem; color: var(--muted); }
+.product-note p + p { margin-top: 6px; }
+.product-note .facts { list-style: none; padding: 0; }
+.product-note .facts li { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.note-x { position: sticky; top: -12px; float: right; width: 44px; height: 44px; margin: -12px -14px 0 0; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); font-size: 1.7rem; line-height: 1; cursor: pointer; }
+/* Older phones without pop-ups: show it on the card, in a box that scrolls. */
+@supports not selector(:popover-open) {
+  .product-more, .note-x { display: none; }
+  .product-note { width: auto; max-height: 190px; margin: 10px 0 0; padding: 10px 12px; font-size: .88rem; }
+  .product-note > h3 { display: none; }
+}
 .product-foot { margin-top: auto; padding-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .price { font-weight: 600; font-size: 1.1rem; }
 .price .unit { font-weight: 400; color: var(--muted); font-size: .88rem; }

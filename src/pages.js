@@ -7,6 +7,7 @@ import { cleanHtml, safeHref, safeImageUrl, slugify } from './site.js';
 import { getSettings, setSetting } from './db.js';
 import { firstPages } from './content/pages.js';
 import { addOldSitePhotos } from './old-site-photos.js';
+import { addFoodNotes } from './food-notes.js';
 import { TYPES, SECTION, ROW_VA, newId, makeBlock, makeCol, makeRow, makeSection, eachBlock, spotsOf } from '../public/js/blocks.js';
 
 export class PageError extends Error {
@@ -88,6 +89,7 @@ async function prepare() {
   }
   await makeFirstPages();
   await addOldSitePhotos(cleanDoc);
+  await addFoodNotes();
 }
 
 async function makeFirstPages() {

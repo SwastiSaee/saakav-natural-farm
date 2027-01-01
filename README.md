@@ -25,6 +25,8 @@ Public pages carried over from the old Google Site: Home, About us (family bios)
 
 The shop has sections (From the farm kitchen, Seasonal produce, Seeds, Crochet). A section only shows when it has products. A product marked **Price on request** shows an "Ask us" button that opens an email to the contact address (set in Admin → Settings) instead of an Add button; untick it and give it a price to sell it online.
 
+A product can have **Nutrition and recipes**, which opens from its card in the shop. The farm edits it on the product's own page. The first texts were put in once by `src/food-notes.js`, which also lists where every figure comes from. They are published figures for that kind of food, not tests of the farm's own batches, and each one names its source.
+
 ## How stock works
 
 - The farm enters stock as a number on **Products & stock**, setting it to what they actually have.
@@ -87,6 +89,7 @@ This adds another admin or changes a password.
 | `src/content/pages.js`, `policies.js` | The first set of pages, copied into the database once |
 | `src/images.js` | Uploaded photos: `public/uploads/` locally, Supabase Storage online |
 | `src/delivery.js` | What delivery costs: flat, or by weight and zone |
+| `src/food-notes.js` | The first nutrition and recipe texts, filled in once, with their sources |
 | `src/pincodes.js` | Which state each pincode is in (from GeoNames, CC BY 4.0) |
 | `src/payments.js` | Razorpay order creation and signature checks |
 | `src/content/journal.js` | Journal posts |

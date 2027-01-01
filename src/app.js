@@ -6,7 +6,7 @@ import { servePhoto } from './images.js';
 import crypto from 'node:crypto';
 import { getCustomer, getSettings, getAdminById, adminSessionKey } from './db.js';
 import { paymentMode, isTestKey, practiceOnline } from './payments.js';
-import { rupees, istDisplay, STATUS_LABELS, CUSTOMER_STATUS } from './util.js';
+import { rupees, istDisplay, notesHtml, STATUS_LABELS, CUSTOMER_STATUS } from './util.js';
 import shop from './routes/shop.js';
 import account from './routes/account.js';
 import admin from './routes/admin.js';
@@ -75,7 +75,7 @@ app.use(async (req, res, next) => {
   }
 
   Object.assign(res.locals, {
-    rupees, istDisplay, STATUS_LABELS, CUSTOMER_STATUS,
+    rupees, istDisplay, notesHtml, STATUS_LABELS, CUSTOMER_STATUS,
     path: req.path,
     customer: req.customer,
     isAdmin: !!s.adminId,

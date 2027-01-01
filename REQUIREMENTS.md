@@ -5,6 +5,7 @@ The farm sells its own produce, processed foods, seeds and crochet. These requir
 ## Customer side (public; sign-in optional)
 - Product list showing price and whether each item is available.
 - Out-of-stock products show **"Out of stock"** and cannot be ordered.
+- A product can show **nutrition and recipes**, with the source of the figures.
 - Customers can **continue as guest**, or optionally create an account / sign in. Signing in saves their delivery details and shows their **past orders**.
 - Checkout form asks for:
   - Name
