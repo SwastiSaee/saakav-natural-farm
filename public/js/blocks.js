@@ -224,7 +224,7 @@ const DRAW = {
   reviews(b, ctx) {
     const list = (ctx.reviews || []).slice(0, b.count);
     if (!list.length && !ctx.edit) return '';
-    const title = b.title || ctx.edit ? `<div class="section-head"><h2 class="section-title"${plain(ctx, 'title', 'Heading (optional)')}>${esc(b.title)}</h2></div>` : '';
+    const title = b.title || ctx.edit ? `<div class="section-head"><h2 class="section-title"${plain(ctx, 'title', 'Heading (optional)')}>${esc(b.title)}</h2><a href="/review">Write a review</a></div>` : '';
     if (!list.length) return `${title}<div class="ed-blank">Reviews show here once you add some in Farm admin → Reviews. Until then visitors do not see this.</div>`;
     return `${title}<div class="reviews">${list.map((v) => `<figure class="review"><blockquote>${esc(v.quote)}</blockquote><figcaption><strong>${esc(v.name)}</strong>${v.about ? `<span>${esc(v.about)}</span>` : ''}</figcaption></figure>`).join('')}</div>`;
   },

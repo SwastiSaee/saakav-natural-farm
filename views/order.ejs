@@ -28,6 +28,12 @@
     <p class="address"><%= order.name %><br><%= order.address_line %><br><%= order.city %> <%= order.pincode %><br><%= order.phone %></p>
   </div>
 
+  <% if (['dispatched', 'delivered'].includes(order.status)) { %>
+    <div class="card soft">
+      <p><strong>Has it reached you?</strong> We would love to hear what you think of it.</p>
+      <a class="btn" href="/review">Write a review</a>
+    </div>
+  <% } %>
   <p class="muted small-text">Keep this page's link to check on your order later.</p>
   <% if (!customer && paid) { %>
     <div class="card soft">

@@ -13,6 +13,9 @@
   <% if (openQuestions) { %>
     <a class="stat" href="/admin/questions"><span class="stat-num"><%= openQuestions %></span><span class="stat-label">Question<%= openQuestions === 1 ? '' : 's' %> to answer</span></a>
   <% } %>
+  <% if (waitingReviews) { %>
+    <a class="stat" href="/admin/reviews"><span class="stat-num"><%= waitingReviews %></span><span class="stat-label">Review<%= waitingReviews === 1 ? '' : 's' %> to approve</span></a>
+  <% } %>
   <% if (counts.refund_due) { %>
     <a class="stat stat-warn" href="/admin/orders?status=refund_due"><span class="stat-num"><%= counts.refund_due %></span><span class="stat-label">Refunds due</span></a>
   <% } %>

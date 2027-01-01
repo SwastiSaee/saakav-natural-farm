@@ -161,6 +161,8 @@ CREATE TABLE IF NOT EXISTS reviews (
   name       TEXT NOT NULL,
   about      TEXT,
   shown      INTEGER NOT NULL DEFAULT 1,
+  waiting    INTEGER NOT NULL DEFAULT 0, -- sent by a customer, and the farm has not decided yet
+  notified_at TEXT,
   created_at TEXT NOT NULL
 );
 `;
@@ -176,6 +178,8 @@ export const ADDED_COLUMNS = [
   ['orders', 'weight_g', 'INTEGER'],
   ['orders', 'delivery_zone', 'TEXT'],
   ['orders', 'notified_at', 'TEXT'],
+  ['reviews', 'waiting', 'INTEGER NOT NULL DEFAULT 0'],
+  ['reviews', 'notified_at', 'TEXT'],
 ];
 
 const NOW = `(to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD HH24:MI:SS'))`;
@@ -188,6 +192,8 @@ export const POSTGRES_REVIEWS = [`CREATE TABLE IF NOT EXISTS reviews (
   name       TEXT NOT NULL,
   about      TEXT,
   shown      INTEGER NOT NULL DEFAULT 1,
+  waiting    INTEGER NOT NULL DEFAULT 0, -- sent by a customer, and the farm has not decided yet
+  notified_at TEXT,
   created_at TEXT NOT NULL
 )`, 'ALTER TABLE reviews ENABLE ROW LEVEL SECURITY'];
 export const POSTGRES_QUESTIONS = [`CREATE TABLE IF NOT EXISTS questions (

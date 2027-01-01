@@ -94,7 +94,7 @@ app.use(async (req, res, next) => {
   // The trial copy (pretend payments) should not turn up in search results.
   if (practiceOnline) res.set('X-Robots-Tag', 'noindex, nofollow');
   // Nor should baskets, orders, accounts and the farm's own pages.
-  else if (/^\/(admin|account|cart|checkout|order|pay|ask)(\/|$)/.test(req.path)) res.set('X-Robots-Tag', 'noindex');
+  else if (/^\/(admin|account|cart|checkout|order|pay|ask|review)(\/|$)/.test(req.path)) res.set('X-Robots-Tag', 'noindex');
   next();
 });
 

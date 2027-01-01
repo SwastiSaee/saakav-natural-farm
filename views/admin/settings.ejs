@@ -63,7 +63,7 @@
     <input id="email" name="email" type="email" value="<%= s.email %>">
   </div>
   <div class="field">
-    <label for="notify">Send new orders and questions to</label>
+    <label for="notify">Send new orders, questions and reviews to</label>
     <input id="notify" name="notify" value="<%= s.notify %>" placeholder="<%= s.email %>" inputmode="email" autocapitalize="off">
     <div class="hint">Up to 5 addresses, with a comma between them. Leave empty to use the address above.</div>
     <% if (!mailReady) { %><div class="hint">These emails are not switched on yet: the app password from the farm's Gmail account still has to be added in Netlify.</div><% } %>
@@ -89,7 +89,7 @@
 </form>
 <% if (mailReady) { %>
 <form method="post" action="/admin/settings/test-email" class="card form narrow-form">
-  <h2>Emails about orders and questions</h2>
+  <h2>Emails about orders, questions and reviews</h2>
   <p class="muted">Sends a test to <%= notifyTo.join(', ') %>, to check that the emails arrive.</p>
   <button class="btn">Send a test email</button>
 </form>

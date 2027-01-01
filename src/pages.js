@@ -211,7 +211,7 @@ const withoutPage = (menu, id) => menu.flatMap((m) => {
 
 // ---------- web addresses ----------
 const RESERVED = new Set(['home', 'footer', 'shop', 'journal', 'cart', 'checkout', 'pay', 'order', 'orders', 'account', 'admin', 'webhooks',
-  'photos', 'uploads', 'images', 'js', 'css', 'api', 'index', 'login', 'logout', 'ask', 'robots', 'sitemap', 'favicon', 'shipping', 'refunds', 'privacy', 'terms']);
+  'photos', 'uploads', 'images', 'js', 'css', 'api', 'index', 'login', 'logout', 'ask', 'review', 'robots', 'sitemap', 'favicon', 'shipping', 'refunds', 'privacy', 'terms']);
 
 async function slugProblem(slug, exceptId = 0) {
   if (RESERVED.has(slug)) return 'That address is used by another part of the site.';
