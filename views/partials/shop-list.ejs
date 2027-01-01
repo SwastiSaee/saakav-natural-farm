@@ -43,8 +43,8 @@
         <<%= PName %> class="product-name"><%= p.name %></<%= PName %>>
         <% if (p.name_local) { %><div class="product-local" lang="mr"><%= p.name_local %></div><% } %>
         <% if (p.description) { %><p class="product-desc"><%= p.description %></p><% } %>
-        <% if (p.details) { %>
-          <button type="button" class="linklike product-more" popovertarget="more<%= p.id %>" aria-label="Nutrition and recipes: <%= p.name %>">Nutrition and recipes</button>
+        <% if (p.details) { const noteLabel = /recipe/i.test(p.details) ? 'Nutrition and recipes' : 'Properties and uses'; %>
+          <button type="button" class="linklike product-more" popovertarget="more<%= p.id %>" aria-label="<%= noteLabel %>: <%= p.name %>"><%= noteLabel %></button>
           <div popover id="more<%= p.id %>" class="product-note" role="dialog" aria-labelledby="more-t<%= p.id %>">
             <button type="button" class="note-x" popovertarget="more<%= p.id %>" popovertargetaction="hide" aria-label="Close">×</button>
             <h3 id="more-t<%= p.id %>"><%= p.name %></h3>
