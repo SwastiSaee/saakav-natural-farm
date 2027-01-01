@@ -33,6 +33,7 @@ export const TYPES = {
   map: { name: 'Map', fields: { q: 'str', height: { min: 180, max: 640, def: 340 } } },
   products: { name: 'Shop products', fields: { title: 'str', more: 'str', cat: 'str', count: { min: 1, max: 24, def: 4 }, pick: 'ids' } },
   journal: { name: 'Journal entries', fields: { title: 'str', more: 'str', count: { min: 1, max: 24, def: 3 } } },
+  reviews: { name: 'Customer reviews', fields: { title: 'str', count: { min: 1, max: 24, def: 3 } } },
   // Parts of the site that fill themselves in. Each belongs to one page and cannot be removed from it.
   shop: { name: 'The shop', fields: {}, only: 'shop' },
   entries: { name: 'All journal entries', fields: {}, only: 'journal' },
@@ -218,6 +219,14 @@ const DRAW = {
     const list = (ctx.posts || []).slice(0, b.count);
     if (!list.length) return ctx.edit ? `${headRow(b, ctx, '/journal', 'Heading (optional)')}<div class="ed-blank">Journal entries will show here once there are some.</div>` : '';
     return `${headRow(b, ctx, '/journal', 'Heading (optional)')}<div class="journal-list">${list.map(journalCard).join('')}</div>`;
+  },
+
+  reviews(b, ctx) {
+    const list = (ctx.reviews || []).slice(0, b.count);
+    if (!list.length && !ctx.edit) return '';
+    const title = b.title || ctx.edit ? `<div class="section-head"><h2 class="section-title"${plain(ctx, 'title', 'Heading (optional)')}>${esc(b.title)}</h2></div>` : '';
+    if (!list.length) return `${title}<div class="ed-blank">Reviews show here once you add some in Farm admin → Reviews. Until then visitors do not see this.</div>`;
+    return `${title}<div class="reviews">${list.map((v) => `<figure class="review"><blockquote>${esc(v.quote)}</blockquote><figcaption><strong>${esc(v.name)}</strong>${v.about ? `<span>${esc(v.about)}</span>` : ''}</figcaption></figure>`).join('')}</div>`;
   },
 
   shop: (b, ctx) => ctx.slots?.shop || (ctx.edit ? '<div class="ed-blank">The shop shows here.</div>' : ''),

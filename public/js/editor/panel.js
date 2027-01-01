@@ -128,6 +128,7 @@ const FIELDS = {
       : [field('From', pickOne([['', 'Everything in stock'], ...S.categories.map((c) => [c.key, c.label])], b.cat, (v) => change(() => { b.cat = v; }))), num(b, 'count', 'How many', { min: 1, max: 12 })],
   ],
   journal: (b) => [...heads(b), num(b, 'count', 'How many', { min: 1, max: 12 }), h('p', { class: 'ui-hint' }, 'The newest entries show first. ', h('a', { href: '/admin/journal', target: '_blank' }, 'Write or change entries'))],
+  reviews: (b) => [str(b, 'title', 'Heading'), num(b, 'count', 'How many', { min: 1, max: 12 }), h('p', { class: 'ui-hint' }, 'The newest show first. ', h('a', { href: '/admin/reviews', target: '_blank' }, 'Add or change reviews'))],
   shop: () => [h('p', { class: 'ui-text' }, 'Your products show here by themselves. You can add text and photos above or below.'), h('p', null, h('a', { href: '/admin/products', target: '_blank' }, 'Change products and stock'))],
   entries: () => [h('p', { class: 'ui-text' }, 'Every journal entry shows here by itself.'), h('p', null, h('a', { href: '/admin/journal', target: '_blank' }, 'Write or change entries'))],
   menu: () => [h('p', { class: 'ui-text' }, 'These links follow the menu. Change them in Pages.'), btn('Open Pages', () => showPanel('pages'), 'small')],

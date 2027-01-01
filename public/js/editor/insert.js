@@ -28,6 +28,7 @@ export const MORE = [
   ['map', 'Map', 'map', () => makeBlock('map')],
   ['products', 'Shop products', 'products', () => makeBlock('products', { title: 'From the farm', more: 'See everything →' })],
   ['journal', 'Journal entries', 'journal', () => makeBlock('journal', { title: 'From the journal', more: 'All entries →' })],
+  ['reviews', 'Customer reviews', 'reviews', () => makeBlock('reviews', { title: 'What people say' })],
 ];
 export const LAYOUTS = [
   ['Photo and text', 'layoutA', () => sec([makeRow([makeCol([photo({ shape: 'landscape' })], 6), makeCol([T('<h2><br></h2>')], 6)], 'center')])],

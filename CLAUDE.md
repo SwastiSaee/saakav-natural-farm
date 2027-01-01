@@ -14,7 +14,7 @@ Order website for a small family farm: https://saakav-natural-farm.netlify.app. 
 
 ## What is not in the code
 
-Products, prices, stock, orders, page text and photos, journal entries and settings live in the live database. Changing files here does not change them. The family does that on the live site, which works on a phone: Farm admin → Products, Orders, Journal or Settings, or "Edit this page". If asked for one of these, say where to do it instead of editing code. `scripts/seed.js`, `src/content/pages.js` and `src/content/journal.js` only fill an empty database.
+Products, prices, stock, orders, reviews, page text and photos, journal entries and settings live in the live database. Changing files here does not change them. The family does that on the live site, which works on a phone: Farm admin → Products, Orders, Reviews, Journal or Settings, or "Edit this page". If asked for one of these, say where to do it instead of editing code. `scripts/seed.js`, `src/content/pages.js` and `src/content/journal.js` only fill an empty database.
 
 ## Rules
 
