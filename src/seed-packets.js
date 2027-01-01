@@ -4,7 +4,7 @@
 //
 // Words the farm has written stay: only empty spots and the exact old names below are changed. After it
 // has run, the setting `seed_packets` stops it from running again, so a packet the farm deletes, renames
-// or sells out stays that way.
+// or sells out stays that way. Packets asked for later are in LATER, each with its own setting.
 //
 // Sowing months are for Maharashtra and crop lengths are usual ones, from Mahatma Phule Krishi Vidyapeeth
 // (mpkv.ac.in), Vikaspedia, the TNAU Agritech Portal and ICAR journals. Marathi names were checked against
@@ -66,32 +66,45 @@ const NEW = [
   ['Clove Basil Seeds', 'वैजयंती तुळस', 'flowers', about('Large tulsi bush that smells of cloves and lives for years.', MONSOON, 'First leaves: 2 to 3 months')],
 ];
 
+/** Asked for after that: each is put in once, under its own setting, so the ones above are left alone. */
+const LATER = {
+  seed_chanula_pavta: ['Chanula Pavta (Field Bean)', 'चनुला पावटा', 'climbers', about('Climbing bean, cooked whole in its pods. Needs a trellis.', MONSOON, 'First pods: about 3 months. Dry beans: 5 to 7 months')],
+};
+
+async function addPacket([name, local, group, notes]) {
+  if (await one("SELECT id FROM products WHERE LOWER(TRIM(name)) = ? AND category = 'seeds'", name.toLowerCase())) return;
+  const { id } = await one(
+    `INSERT INTO products (name, name_local, description, unit, price_paise, stock, active, category, subgroup, weight_g)
+     VALUES (?, ?, ?, '1 packet', 2500, 10, 1, 'seeds', ?, 50) RETURNING id`, name, local, notes, group);
+  await run("INSERT INTO stock_log (product_id, change, stock_after, reason, created_at) VALUES (?, 10, 10, 'manual', ?)", id, nowSql());
+}
+
 const fillFood = (name, { local, description, details }) => run(
   `UPDATE products SET name_local = COALESCE(NULLIF(name_local, ''), ?), description = COALESCE(NULLIF(description, ''), ?),
      details = COALESCE(NULLIF(details, ''), ?), updated_at = ? WHERE TRIM(name) = ? AND category = 'processed'`,
   local, description, details, nowSql(), name);
 
-const done = () => one("SELECT value FROM settings WHERE key = 'seed_packets'");
-
-export async function addSeedPackets() {
+/** Does the work if the setting is not there yet, and leaves the setting behind. */
+async function once(key, work) {
+  const done = () => one('SELECT value FROM settings WHERE key = ?', key);
   if (await done()) return;
   await tx(async () => {
     if (usingPostgres) await run('SELECT pg_advisory_xact_lock(727004)'); // two servers starting at once
     if (await done()) return;
+    await work();
+    await setSetting(key, nowSql());
+  });
+}
 
+export async function addSeedPackets() {
+  await once('seed_packets', async () => {
     for (const [was, name, local, group, notes, wasLocal = ''] of LISTED) {
       await run(
         `UPDATE products SET name = ?, name_local = CASE WHEN COALESCE(name_local, '') IN ('', ?) THEN ? ELSE name_local END,
            description = COALESCE(NULLIF(description, ''), ?), subgroup = ?, updated_at = ? WHERE TRIM(name) = ? AND category = 'seeds'`,
         name, wasLocal, local, notes, group, nowSql(), was);
     }
-    for (const [name, local, group, notes] of NEW) {
-      if (await one("SELECT id FROM products WHERE LOWER(TRIM(name)) = ? AND category = 'seeds'", name.toLowerCase())) continue;
-      const { id } = await one(
-        `INSERT INTO products (name, name_local, description, unit, price_paise, stock, active, category, subgroup, weight_g)
-         VALUES (?, ?, ?, '1 packet', 2500, 10, 1, 'seeds', ?, 50) RETURNING id`, name, local, notes, group);
-      await run("INSERT INTO stock_log (product_id, change, stock_after, reason, created_at) VALUES (?, 10, 10, 'manual', ?)", id, nowSql());
-    }
+    for (const packet of NEW) await addPacket(packet);
 
     await fillFood('Dried Shenni', {
       local: 'शेरणी / काचरी', details: FOOD_NOTES['Dried Shenni'],
@@ -102,6 +115,6 @@ export async function addSeedPackets() {
       description: 'Ingredients: roselle seeds, white/black sesame, garlic, red chili, salt, jeera.',
     });
     await run('UPDATE products SET details = REPLACE(details, ?, ?) WHERE details LIKE ?', CHUTNEY_NOTE_OLD, CHUTNEY_NOTE, `%${CHUTNEY_NOTE_OLD}%`);
-    await setSetting('seed_packets', nowSql());
   });
+  for (const [key, packet] of Object.entries(LATER)) await once(key, () => addPacket(packet));
 }
