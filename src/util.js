@@ -58,6 +58,9 @@ export function presetRange(name) {
   }
 }
 
+/** The site's public address. Netlify sets URL, and changes it if the farm gets its own domain. */
+export const SITE = (process.env.URL || 'https://saakav-natural-farm.netlify.app').replace(/\/$/, '');
+
 // ---------- validation ----------
 export const cleanPhone = (s) => {
   let d = String(s || '').replace(/\D/g, '');

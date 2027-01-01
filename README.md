@@ -27,6 +27,15 @@ The shop has sections (From the farm kitchen, Seasonal produce, Seeds, Crochet).
 
 A product can have **Nutrition and recipes**, which opens from its card in the shop. If the text has no recipes, as for vetiver, the button says **Properties and uses**. The farm edits it on the product's own page. The first texts were put in once by `src/food-notes.js`, which also lists where every figure comes from. They are published figures for that kind of food, not tests of the farm's own batches, and each one names its source.
 
+## Google and link previews
+
+Every product has its own page (`/shop/black-gram-14`), so a search for it has somewhere to land. Titles, short descriptions, prices for Google, link previews and the list of pages (`/sitemap.xml`) are made by `src/search.js` from what the farm writes in Admin, so there is nothing to keep up by hand. Baskets, orders, accounts and Admin are kept out of search results.
+
+To tell Google about the site (once):
+1. Open https://search.google.com/search-console, choose **URL prefix** and enter the site's address.
+2. Choose **HTML tag**, copy the tag, paste it in Admin → Settings → Google Search, save, then press **Verify** at Google.
+3. Under **Sitemaps**, enter `sitemap.xml` and press **Submit**.
+
 ## How stock works
 
 - The farm enters stock as a number on **Products & stock**, setting it to what they actually have.
@@ -104,6 +113,7 @@ This adds another admin or changes a password.
 | `src/seed-packets.js` | The January 2027 seed packets, their sowing notes and corrected names, put in once; packets asked for later go in `LATER` |
 | `src/visit-notes.js` | Directions, a map and places nearby on the Visit & contact page, put in once |
 | `src/text-fixes.js` | Small corrections to the wording of live pages, each made once |
+| `src/search.js` | Titles, descriptions, link previews and the page list for search engines |
 | `src/questions.js` | Questions sent with "Ask us" |
 | `src/notify.js` | Emails to the farm about orders and questions |
 | `src/pincodes.js` | Which state each pincode is in (from GeoNames, CC BY 4.0) |

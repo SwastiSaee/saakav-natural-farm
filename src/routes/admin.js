@@ -20,6 +20,7 @@ import { paymentMode, isTestKey, webhookConfigured } from '../payments.js';
 import { deliverySettings, productGrams, validRates, ZONES, SLABS } from '../delivery.js';
 import { stateOf } from '../pincodes.js';
 import { listQuestions, countOpenQuestions, setAnswered, deleteQuestion } from '../questions.js';
+import { googleCode } from '../search.js';
 import { mailReady, notifyTo, sendTest } from '../notify.js';
 
 const r = Router();
@@ -317,6 +318,7 @@ async function showSettings(res, { delivery, errors = [] } = {}) {
       email: await getSetting('contact_email'),
       notify: await getSetting('notify_email'),
       fssai: await getSetting('fssai_no'),
+      google: await getSetting('google_code'),
     },
   });
 }
@@ -378,6 +380,12 @@ r.post('/settings', async (req, res) => {
     return res.redirect('/admin/settings');
   }
   await setSetting('fssai_no', fssai);
+  const google = trimmed(req.body.google, 300);
+  if (google && !googleCode(google)) {
+    req.flash('error', 'That does not look like the tag from Google Search Console. Please copy the whole tag; the other settings were saved.');
+    return res.redirect('/admin/settings');
+  }
+  await setSetting('google_code', googleCode(google) || '');
   req.flash('ok', 'Settings saved.');
   res.redirect('/admin/settings');
 });

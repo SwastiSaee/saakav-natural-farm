@@ -13,6 +13,7 @@ import {
 import { quoteDelivery, deliverySettings } from '../delivery.js';
 import { cleanPhone, validPincode, validEmail, trimmed, rupees } from '../util.js';
 import { addQuestion } from '../questions.js';
+import { productPath, productTitle, productDescription, productData, categoryOf } from '../search.js';
 import { tellFarmAboutOrder, tellFarmAboutQuestion } from '../notify.js';
 
 const r = Router();
@@ -60,7 +61,17 @@ async function ownOrder(req) {
 r.get('/journal/:slug', async (req, res) => {
   const post = await getPostBySlug(req.params.slug);
   if (!post) return res.status(404).render('error', { title: 'Page not found', message: 'We could not find that journal entry.' });
-  res.render('post', { title: post.title, description: post.excerpt, post });
+  res.render('post', { title: post.title, description: post.excerpt, post, canonical: `/journal/${post.slug}`, photo: post.cover });
+});
+
+// ---------- a product's own page ----------
+r.get('/shop/:name', async (req, res) => {
+  await expireStaleOrders();
+  const p = await getProduct(Number(req.params.name.match(/(?:^|-)(\d+)$/)?.[1]));
+  if (!p || !p.active) return res.status(404).render('error', { title: 'Not in the shop', message: 'We do not have that in the shop just now.' });
+  const here = productPath(p);
+  if (req.path !== here) return res.redirect(here); // the product has been renamed since
+  res.render('product', { title: productTitle(p), description: productDescription(p), canonical: here, photo: p.image, data: productData(p), p, here, category: categoryOf(p) });
 });
 
 // ---------- "Ask us", on products marked "Price on request" ----------

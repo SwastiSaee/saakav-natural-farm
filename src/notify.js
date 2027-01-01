@@ -10,13 +10,12 @@ import { getSettings } from './db.js';
 import { getOrder } from './orders.js';
 import { ensurePages } from './pages.js';
 import { paymentMode } from './payments.js';
-import { emailList, rupees } from './util.js';
+import { SITE, emailList, rupees } from './util.js';
 
 const USER = 'saakavnaturalfarm@gmail.com'; // the account the app password was made in
 const PASSWORD = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s/g, ''); // Google shows it in groups of four
 export const mailReady = !!PASSWORD;
 
-const SITE = (process.env.URL || 'https://saakav-natural-farm.netlify.app').replace(/\/$/, ''); // Netlify sets URL
 const port = Number(process.env.SMTP_PORT || 465);
 const mailer = mailReady && nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.gmail.com', port, secure: port === 465,

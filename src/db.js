@@ -2,11 +2,12 @@
 // The SQL runs on SQLite locally and Postgres (Supabase) online: see dbclient.js.
 import { one, all, run, tx, nowSql } from './dbclient.js';
 
+// title is for search results; inTitle is added to a product's name there when the name does not say it.
 export const CATEGORIES = [
-  { key: 'processed', label: 'From the farm kitchen', short: 'Processed', blurb: 'Dried, powdered and milled on the farm in small batches.' },
-  { key: 'seasonal', label: 'Seasonal produce', short: 'Seasonal', blurb: 'Fresh from the fields when it is ready.' },
+  { key: 'processed', label: 'From the farm kitchen', short: 'Processed', title: 'Farm-made powders, flours and dried foods', blurb: 'Dried, powdered and milled on the farm in small batches.' },
+  { key: 'seasonal', label: 'Seasonal produce', short: 'Seasonal', title: 'Seasonal farm produce', blurb: 'Fresh from the fields when it is ready.' },
   {
-    key: 'seeds', label: 'Seeds', short: 'Seeds',
+    key: 'seeds', label: 'Seeds', short: 'Seeds', title: 'Seeds for home gardens', inTitle: 'Seeds',
     blurb: 'Reliable seeds from our own crops, grown, saved and stored on the farm without any chemicals.',
     bulk: 'They are all meant for home growing and gardening. If you want to buy in bulk, please contact us separately at',
     parcelLine: true, // say how many packets go for one delivery charge
@@ -19,7 +20,7 @@ export const CATEGORIES = [
       { key: 'flowers', label: 'Flowers and herbs' },
     ],
   },
-  { key: 'crochet', label: 'Crochet', short: 'Crochet', blurb: 'Woven with love by Pallavi and Swasti. Most pieces are one of a kind.' },
+  { key: 'crochet', label: 'Crochet', short: 'Crochet', title: 'Handmade crochet', inTitle: 'Crochet', blurb: 'Woven with love by Pallavi and Swasti. Most pieces are one of a kind.' },
 ];
 export const categoryKeys = CATEGORIES.map((c) => c.key);
 /** A section's products in its groups, in order; whatever has no group comes last. */
@@ -43,6 +44,7 @@ const SETTING_DEFAULTS = {
   shop_notice: '',                // short message shown at the top of the shop
   contact_email: 'saakavnaturalfarm@gmail.com',
   notify_email: '',               // who gets emails about orders and questions; empty = contact_email
+  google_code: '',                // from Google Search Console, to show that the site is the farm's
   fssai_no: '',                   // 14-digit FSSAI registration/licence number; shown on the site once set
 };
 /** All settings at once (one query per page). */
