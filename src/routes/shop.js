@@ -5,18 +5,25 @@ import { safeNext } from '../auth.js';
 import { getPostBySlug } from '../site.js';
 import {
   placeOrder, StockError, attachRazorpayOrder, markPaid, abandonOrder, getOrder,
-  expireStaleOrders, deliveryFor, HOLD_MINUTES,
+  expireStaleOrders, HOLD_MINUTES,
 } from '../orders.js';
 import {
   paymentMode, razorpayKeyId, createRazorpayOrder, verifyPaymentSignature,
 } from '../payments.js';
-import { cleanPhone, validPincode, validEmail, trimmed } from '../util.js';
+import { quoteDelivery, deliverySettings } from '../delivery.js';
+import { cleanPhone, validPincode, validEmail, trimmed, rupees } from '../util.js';
 
 const r = Router();
 const MAX_QTY = 50;
 
-/** Cart lines with current product data, plus any problems (sold out, not enough stock). */
-async function readCart(session) {
+/** The pincode the customer typed in the basket, or else the one in their saved address. */
+const knownPincode = (req) => req.session.pincode || req.session.lastDetails?.pincode || req.customer?.pincode || '';
+
+/**
+ * Cart lines with current product data, plus any problems (sold out, not enough stock).
+ * delivery is null when it depends on the pincode and that is not known yet.
+ */
+async function readCart({ session, settings }, pincode) {
   const ids = Object.keys(session.cart).map(Number);
   const products = new Map((await getProductsByIds(ids)).map((p) => [p.id, p]));
   const lines = [];
@@ -30,7 +37,10 @@ async function readCart(session) {
     lines.push({ p, qty, total: p.price_paise * qty, short: p.stock < qty });
   }
   const subtotal = lines.reduce((s, l) => s + l.total, 0);
-  return { lines, problems, subtotal, delivery: lines.length ? await deliveryFor(subtotal) : 0 };
+  return {
+    lines, problems, subtotal, delivery: quoteDelivery(lines, subtotal, pincode, settings).paise,
+    byWeight: deliverySettings(settings).byWeight, pincode: validPincode(pincode) ? pincode : '',
+  };
 }
 
 // The order page link carries a secret key, so guests can come back to it without logging in.
@@ -73,7 +83,15 @@ r.post('/cart/add', async (req, res) => {
 
 r.get('/cart', async (req, res) => {
   await expireStaleOrders();
-  res.render('cart', { title: 'Your basket', ...(await readCart(req.session)) });
+  res.render('cart', { title: 'Your basket', ...(await readCart(req, knownPincode(req))) });
+});
+
+// Only asked for when delivery depends on it.
+r.post('/cart/pincode', (req, res) => {
+  const pincode = trimmed(req.body.pincode, 10).replace(/\s/g, '');
+  if (validPincode(pincode)) req.session.pincode = pincode;
+  else req.flash('error', 'Please enter a 6-digit pincode.');
+  res.redirect('/cart');
 });
 
 r.post('/cart/update', async (req, res) => {
@@ -86,14 +104,24 @@ r.post('/cart/update', async (req, res) => {
 
 r.get('/checkout', async (req, res) => {
   await expireStaleOrders();
-  const cart = await readCart(req.session);
-  if (!cart.lines.length) return res.redirect('/cart');
-  if (cart.problems.length) return res.redirect('/cart');
   const c = req.customer;
-  const form = req.session.lastDetails || (c ? {
+  let form = req.session.lastDetails || (c ? {
     name: c.name, phone: c.phone, email: c.email, address_line: c.address_line, city: c.city, pincode: c.pincode,
   } : {});
+  // A different pincode was typed in the basket, so the saved address is not where this one goes.
+  const typed = req.session.pincode;
+  if (typed && typed !== form.pincode) form = { ...form, address_line: '', city: '', pincode: typed };
+  const cart = await readCart(req, form.pincode);
+  if (!cart.lines.length || cart.problems.length) return res.redirect('/cart');
   res.render('checkout', { title: 'Checkout', ...cart, form, errors: {} });
+});
+
+// What delivery costs to a pincode, for the checkout page while the customer types it (js/checkout.js).
+r.get('/checkout/delivery', async (req, res) => {
+  const { lines, subtotal, delivery } = await readCart(req, trimmed(req.query.pincode, 10));
+  res.set('Cache-Control', 'no-store');
+  if (!lines.length || delivery === null) return res.status(422).json({});
+  res.json({ delivery: delivery ? rupees(delivery) : 'Free', total: rupees(subtotal + delivery) });
 });
 
 function readDetails(body) {
@@ -103,7 +131,7 @@ function readDetails(body) {
     email: trimmed(body.email, 200),
     address_line: trimmed(body.address_line, 400),
     city: trimmed(body.city, 100),
-    pincode: trimmed(body.pincode, 6),
+    pincode: trimmed(body.pincode, 10).replace(/\s/g, ''),
     notes: trimmed(body.notes, 500),
   };
   const errors = {};
@@ -117,9 +145,9 @@ function readDetails(body) {
 }
 
 r.post('/checkout', async (req, res) => {
-  const cart = await readCart(req.session);
-  if (!cart.lines.length) return res.redirect('/cart');
   const { d, errors } = readDetails(req.body);
+  const cart = await readCart(req, d.pincode);
+  if (!cart.lines.length) return res.redirect('/cart');
   if (Object.keys(errors).length) {
     return res.status(422).render('checkout', { title: 'Checkout', ...cart, form: { ...req.body }, errors });
   }
@@ -136,6 +164,7 @@ r.post('/checkout', async (req, res) => {
   }
 
   req.session.lastDetails = { ...d, notes: '' };
+  req.session.pincode = null;
   if (req.customer && req.body.save_details) await saveCustomerAddress(req.customer.id, d);
   req.session.orderIds = [...(req.session.orderIds || []).slice(-9), order.id];
 

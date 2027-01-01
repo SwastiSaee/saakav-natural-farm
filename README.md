@@ -33,6 +33,21 @@ The shop has sections (From the farm kitchen, Seasonal produce, Seeds, Crochet).
 - Every change, whether set by hand, from an order, an unpaid order or a cancellation, is listed on the product's page.
 - If a payment arrives after the hold expired and the stock has since sold, the order is marked **Refund due** so the farm can refund it.
 
+## Delivery charge
+
+Set in Admin → Settings → Delivery charge, one of two ways:
+
+- **The same for every order** (how the site starts out).
+- **By weight and pincode**, the way India Post charges parcels: by weight step, and by zone. The zone comes from the farm's pincode and the customer's: same pincode, same state, nearby states (the same first digit) or the rest of India. India Post does not charge parcels by the kilometre.
+
+For weight and pincode:
+- The rates start as India Post's Speed Post Parcel counter rates from 1 August 2026, before GST. The farm types new ones in Settings when they change.
+- A product's weight is read from "Sold per" (50 g, 1 kg). Products sold as "1 packet" or "1 piece" need a weight in grams on their own page. The box and packing are added once per order.
+- Customers can type their pincode in the basket, and the charge updates at checkout. It is always worked out again on the server when the order is placed.
+- The order's page in Admin shows the weight and zone it was charged for.
+
+With either, orders above a chosen amount can be free.
+
 ## Payments (Razorpay)
 
 With no keys in `.env`, the site runs in **practice mode**: checkout shows a "practice payment" button and no money moves. Practice mode refuses to start when `NODE_ENV=production`.
@@ -71,6 +86,8 @@ This adds another admin or changes a password.
 | `src/pages.js` | The website's pages: cleaning, drafts, publishing, versions, the menu, the photo library, the look |
 | `src/content/pages.js`, `policies.js` | The first set of pages, copied into the database once |
 | `src/images.js` | Uploaded photos: `public/uploads/` locally, Supabase Storage online |
+| `src/delivery.js` | What delivery costs: flat, or by weight and zone |
+| `src/pincodes.js` | Which state each pincode is in (from GeoNames, CC BY 4.0) |
 | `src/payments.js` | Razorpay order creation and signature checks |
 | `src/content/journal.js` | Journal posts |
 | `src/routes/` | Shop, account, admin and webhook routes; `pages.js` shows the pages, `site-admin.js` is what the editor talks to |

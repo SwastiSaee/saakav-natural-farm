@@ -38,10 +38,17 @@
     </tbody>
     <tfoot>
       <tr><td colspan="3">Items</td><td class="num"><%= rupees(subtotal) %></td></tr>
-      <tr><td colspan="3">Delivery</td><td class="num"><%= delivery ? rupees(delivery) : 'Free' %></td></tr>
-      <tr class="grand"><td colspan="3">Total</td><td class="num"><%= rupees(subtotal + delivery) %></td></tr>
+      <tr><td colspan="3">Delivery<% if (byWeight && pincode && delivery) { %> to <%= pincode %><% } %></td><td class="num"><%= delivery === null ? 'Needs your pincode' : delivery ? rupees(delivery) : 'Free' %></td></tr>
+      <tr class="grand"><td colspan="3"><%= delivery === null ? 'Total before delivery' : 'Total' %></td><td class="num"><%= rupees(subtotal + delivery) %></td></tr>
     </tfoot>
   </table>
+  <% if (byWeight && delivery !== 0) { %>
+    <form method="post" action="/cart/pincode" class="pincode-form">
+      <label for="pincode"><%= pincode ? 'Sending it somewhere else? Pincode' : 'Your pincode, to work out delivery' %></label>
+      <input id="pincode" name="pincode" inputmode="numeric" maxlength="7" autocomplete="postal-code" required>
+      <button class="btn btn-small">Work out delivery</button>
+    </form>
+  <% } %>
   <div class="actions">
     <a href="/shop" class="btn">Keep shopping</a>
     <% if (problems.length) { %>

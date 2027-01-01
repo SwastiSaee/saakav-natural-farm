@@ -8,6 +8,7 @@
 import crypto from 'node:crypto';
 import { one, all, run, tx, nowSql } from './dbclient.js';
 import { getSettings } from './db.js';
+import { quoteDelivery } from './delivery.js';
 
 export const HOLD_MINUTES = Number(process.env.ORDER_HOLD_MINUTES || 15);
 
@@ -35,14 +36,6 @@ async function takeStock(productId, qty) {
   return r.changes === 1;
 }
 
-export async function deliveryFor(subtotalPaise, settings) {
-  const s = settings || await getSettings();
-  const flat = Number(s.delivery_paise) || 0;
-  const freeAbove = Number(s.free_delivery_above_paise) || 0;
-  if (freeAbove > 0 && subtotalPaise >= freeAbove) return 0;
-  return flat;
-}
-
 /**
  * Check stock and hold it for this order. Throws StockError if any item is short.
  * items: [{ product_id, qty }]
@@ -60,13 +53,14 @@ export function placeOrder(items, details, customerId = null) {
     if (problems.length || !lines.length) throw new StockError(problems);
 
     const subtotal = lines.reduce((s, l) => s + l.p.price_paise * l.qty, 0);
-    const delivery = await deliveryFor(subtotal);
+    const { paise: delivery, grams, zone } = quoteDelivery(lines, subtotal, details.pincode, await getSettings());
+    if (delivery === null) throw new Error('Delivery needs a pincode');
     const { id: orderId } = await one(
       `INSERT INTO orders (access_key, customer_id, name, phone, email, address_line, city, pincode, notes,
-         subtotal_paise, delivery_paise, total_paise, status, created_at, expires_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'awaiting_payment', ?, ?) RETURNING id`,
+         subtotal_paise, delivery_paise, total_paise, weight_g, delivery_zone, status, created_at, expires_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'awaiting_payment', ?, ?) RETURNING id`,
       crypto.randomBytes(12).toString('hex'), customerId, details.name, details.phone, details.email || null, details.address_line, details.city,
-      details.pincode, details.notes || null, subtotal, delivery, subtotal + delivery, nowSql(), nowSql(HOLD_MINUTES)
+      details.pincode, details.notes || null, subtotal, delivery, subtotal + delivery, grams, zone, nowSql(), nowSql(HOLD_MINUTES)
     );
     const yymm = new Date().toISOString().slice(2, 7).replace('-', '');
     await run('UPDATE orders SET order_no = ? WHERE id = ?', `SNF-${yymm}-${String(orderId).padStart(4, '0')}`, orderId);

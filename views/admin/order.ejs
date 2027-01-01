@@ -17,7 +17,7 @@
       <% }) %>
       </tbody>
       <tfoot>
-        <tr><td colspan="2">Delivery</td><td class="num"><%= rupees(order.delivery_paise) %></td></tr>
+        <tr><td colspan="2">Delivery<% if (order.weight_g) { %> <span class="muted small-text">about <%= order.weight_g < 1000 ? order.weight_g + ' g' : (order.weight_g / 1000).toFixed(2) + ' kg' %> packed<% if (zone) { %> · <%= zone.toLowerCase().replace('india', 'India') %><% } %></span><% } %></td><td class="num"><%= rupees(order.delivery_paise) %></td></tr>
         <tr class="grand"><td colspan="2">Total</td><td class="num"><%= rupees(order.total_paise) %></td></tr>
       </tfoot>
     </table>

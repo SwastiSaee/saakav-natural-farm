@@ -49,6 +49,12 @@
       </div>
       <% } %>
     </div>
+    <div class="field <%= errors.weight_g ? 'has-error' : '' %>">
+      <label for="weight_g">Weight of one, in grams <span class="muted">(for the delivery charge)</span></label>
+      <input id="weight_g" name="weight_g" inputmode="numeric" value="<%= product.weight_g || '' %>">
+      <% if (errors.weight_g) { %><div class="error-text"><%= errors.weight_g %></div><% } %>
+      <div class="hint">Leave empty if "Sold per" is already a weight, like 50 g. Fill it in for things like 1 packet or 1 piece.</div>
+    </div>
     <div class="field">
       <label for="image">Photo</label>
       <% if (product.image) { %><img src="<%= product.image %>" alt="" class="thumb"><% } %>
