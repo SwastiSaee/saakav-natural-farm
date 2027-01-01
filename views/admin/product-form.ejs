@@ -24,6 +24,11 @@
       <label for="description">Description <span class="muted">(optional)</span></label>
       <textarea id="description" name="description" rows="3"><%= product.description || '' %></textarea>
     </div>
+    <div class="field">
+      <label for="details">Nutrition and recipes <span class="muted">(optional)</span></label>
+      <textarea id="details" name="details" rows="8" maxlength="4000"><%= product.details || '' %></textarea>
+      <div class="hint">Customers see this when they press "Nutrition and recipes" in the shop. End a heading with : and start each line of a list with -</div>
+    </div>
     <div class="row-3">
       <div class="field <%= errors.unit ? 'has-error' : '' %>">
         <label for="unit">Sold per</label>

@@ -99,6 +99,7 @@ function readProduct(body, settings) {
     name: trimmed(body.name, 120),
     name_local: trimmed(body.name_local, 120),
     description: trimmed(body.description, 1000),
+    details: trimmed(body.details, 4000).replace(/\r\n?/g, '\n'),
     unit: trimmed(body.unit, 40),
     price_paise: toPaise(body.price),
     stock: Math.floor(Number(body.stock)),

@@ -50,10 +50,10 @@ export const getProductsByIds = async (ids) =>
 export function createProduct(p) {
   return tx(async () => {
     const { id } = await one(
-      `INSERT INTO products (name, name_local, description, unit, price_paise, stock, active, image, sort, category, enquire_only, weight_g)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+      `INSERT INTO products (name, name_local, description, unit, price_paise, stock, active, image, sort, category, enquire_only, weight_g, details)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
       p.name, p.name_local || null, p.description || '', p.unit, p.price_paise || 0, p.stock || 0,
-      p.active ? 1 : 0, p.image || null, p.sort || 0, p.category || 'processed', p.enquire_only ? 1 : 0, p.weight_g || null
+      p.active ? 1 : 0, p.image || null, p.sort || 0, p.category || 'processed', p.enquire_only ? 1 : 0, p.weight_g || null, p.details || null
     );
     if (p.stock) await run('INSERT INTO stock_log (product_id, change, stock_after, reason, created_at) VALUES (?, ?, ?, ?, ?)', id, p.stock, p.stock, 'manual', nowSql());
     return id;
@@ -63,9 +63,9 @@ export function createProduct(p) {
 export async function updateProduct(id, p) {
   await run(
     `UPDATE products SET name = ?, name_local = ?, description = ?, unit = ?, price_paise = ?, active = ?,
-       image = COALESCE(?, image), sort = ?, category = ?, enquire_only = ?, weight_g = ?, updated_at = ? WHERE id = ?`,
+       image = COALESCE(?, image), sort = ?, category = ?, enquire_only = ?, weight_g = ?, details = ?, updated_at = ? WHERE id = ?`,
     p.name, p.name_local || null, p.description || '', p.unit, p.price_paise || 0, p.active ? 1 : 0,
-    p.image || null, p.sort || 0, p.category || 'processed', p.enquire_only ? 1 : 0, p.weight_g || null, nowSql(), id
+    p.image || null, p.sort || 0, p.category || 'processed', p.enquire_only ? 1 : 0, p.weight_g || null, p.details || null, nowSql(), id
   );
 }
 

@@ -98,3 +98,38 @@ export const CUSTOMER_STATUS = {
   expired: 'Not paid',
   refund_due: 'Being refunded',
 };
+
+// ---------- a product's "Nutrition and recipes" ----------
+const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+/** Plain text for the web: an address starting with https:// becomes a link that shows only the site's name. */
+const withLinks = (s) => s.split(/(https?:\/\/[^\s<>"]*[^\s<>".,;:)])/).map((part, i) => {
+  if (i % 2 === 0) return esc(part);
+  const host = URL.canParse(part) ? new URL(part).host : part;
+  return `<a href="${esc(part)}" target="_blank" rel="noopener">${esc(host)}</a>`;
+}).join('');
+
+/**
+ * The farm types it as plain text: a line ending in ":" is a heading, lines starting with "-" are a
+ * list, anything else is a paragraph. A list of "name: number" lines is shown as two columns.
+ */
+export function notesHtml(text) {
+  const out = [];
+  let list = [];
+  const endList = () => {
+    if (!list.length) return;
+    const facts = list.every((l) => /^[^:]+: (about )?\d/.test(l));
+    out.push(`<ul${facts ? ' class="facts"' : ''}>${list.map((l) => {
+      const [, name, rest] = l.match(/^([^:]{1,60}): (.+)$/) || [];
+      if (!name) return `<li>${withLinks(l)}</li>`;
+      return facts ? `<li><span>${esc(name)}</span> <span>${withLinks(rest)}</span></li>` : `<li><strong>${esc(name)}:</strong> ${withLinks(rest)}</li>`;
+    }).join('')}</ul>`);
+    list = [];
+  };
+  for (const line of String(text || '').split('\n').map((l) => l.trim())) {
+    if (/^[-•*]\s*\S/.test(line)) { list.push(line.replace(/^[-•*]\s*/, '')); continue; }
+    endList();
+    if (line) out.push(line.endsWith(':') ? `<h4>${esc(line.slice(0, -1))}</h4>` : `<p>${withLinks(line)}</p>`);
+  }
+  endList();
+  return out.join('');
+}
