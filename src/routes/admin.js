@@ -5,7 +5,7 @@ import { listPosts, getPost, createPost, updatePost, deletePost, validDate, clea
 import site from './site-admin.js';
 import {
   getAdminByUsername, adminSessionKey, listAllProducts, getProduct, createProduct, updateProduct, setStock,
-  stockHistory, getSetting, getSettings, setSetting, CATEGORIES, categoryKeys,
+  stockHistory, getSetting, getSettings, setSetting, CATEGORIES,
 } from '../db.js';
 import {
   findOrders, getOrder, setOrderStatus, cancelOrder, setAdminNote, salesByProduct,
@@ -93,6 +93,13 @@ r.get('/products', async (req, res) => {
   res.render('admin/products', { title: 'Products & stock', products: await listAllProducts() });
 });
 
+/** The form sends "seeds/greens": the section, and the group inside it when there is one. */
+function readSection(value) {
+  const [key, group] = String(value ?? '').split('/');
+  const category = CATEGORIES.find((c) => c.key === key) || CATEGORIES[0];
+  return { category: category.key, subgroup: category.groups?.some((g) => g.key === group) ? group : null };
+}
+
 function readProduct(body, settings) {
   const weight = trimmed(body.weight_g, 20);
   const p = {
@@ -105,7 +112,7 @@ function readProduct(body, settings) {
     stock: Math.floor(Number(body.stock)),
     active: !!body.active,
     sort: Math.floor(Number(body.sort)) || 0,
-    category: categoryKeys.includes(body.category) ? body.category : 'processed',
+    ...readSection(body.category),
     enquire_only: !!body.enquire_only,
     weight_g: weight ? Number(weight) : null,
   };

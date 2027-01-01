@@ -23,7 +23,7 @@ npm start        # http://localhost:3000
 
 Public pages carried over from the old Google Site: Home, About us (family bios), Ninho (the house), Journal (posts live in `src/content/journal.js`), Contact, and the Shop. The old site's Gallery, Social Media and Volunteering pages were empty, so they were not carried over.
 
-The shop has sections (From the farm kitchen, Seasonal produce, Seeds, Crochet). A section only shows when it has products. A product marked **Price on request** shows an "Ask us" button that opens an email to the contact address (set in Admin → Settings) instead of an Add button; untick it and give it a price to sell it online.
+The shop has sections (From the farm kitchen, Seasonal produce, Seeds, Crochet). A section only shows when it has products. Seeds are split into groups (Pulses and peas, Climbing beans, Vegetables, Leafy greens, Grains and oilseeds, Flowers and herbs), chosen under **Section** on the product's page; the groups and the lines at the top of a section are in `CATEGORIES` in `src/db.js`. A product marked **Price on request** shows an "Ask us" button that opens an email to the contact address (set in Admin → Settings) instead of an Add button; untick it and give it a price to sell it online.
 
 A product can have **Nutrition and recipes**, which opens from its card in the shop. The farm edits it on the product's own page. The first texts were put in once by `src/food-notes.js`, which also lists where every figure comes from. They are published figures for that kind of food, not tests of the farm's own batches, and each one names its source.
 
@@ -90,6 +90,7 @@ This adds another admin or changes a password.
 | `src/images.js` | Uploaded photos: `public/uploads/` locally, Supabase Storage online |
 | `src/delivery.js` | What delivery costs: flat, or by weight and zone |
 | `src/food-notes.js` | The first nutrition and recipe texts, filled in once, with their sources |
+| `src/seed-packets.js` | The January 2027 seed packets, their sowing notes and corrected names, put in once |
 | `src/pincodes.js` | Which state each pincode is in (from GeoNames, CC BY 4.0) |
 | `src/payments.js` | Razorpay order creation and signature checks |
 | `src/content/journal.js` | Journal posts |

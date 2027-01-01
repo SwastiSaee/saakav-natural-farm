@@ -11,7 +11,7 @@
     <tr class="<%= p.active ? '' : 'row-muted' %>">
       <td>
         <a href="/admin/products/<%= p.id %>"><strong><%= p.name %></strong></a>
-        <div class="muted small-text"><%= CATEGORIES.find(c => c.key === p.category)?.short %> · <%= p.unit %><% if (p.name_local) { %> · <span lang="mr"><%= p.name_local %></span><% } %></div>
+        <div class="muted small-text"><% const sec = CATEGORIES.find(c => c.key === p.category), grp = sec?.groups?.find(g => g.key === p.subgroup); %><%= sec?.short %><% if (grp) { %> · <%= grp.label %><% } %> · <%= p.unit %><% if (p.name_local) { %> · <span lang="mr"><%= p.name_local %></span><% } %></div>
       </td>
       <td class="num"><%= p.enquire_only ? 'On request' : rupees(p.price_paise) %></td>
       <td>
