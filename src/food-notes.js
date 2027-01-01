@@ -10,6 +10,8 @@
 // Curry leaves, drumstick and green chili are only in IFCT as fresh food. Their figures are worked out for
 // the dried food, at 8% water: fresh figure x 92 / (100 - water in the fresh food). That is fair for
 // protein, fibre and minerals but not for vitamins, which drying destroys, so no vitamins are given.
+// Chana leaves are in neither table. The study used has minerals only, and its iron figure (about 500 mg) is
+// far too high for leaves, so iron is left out.
 import { one, run, tx, nowSql, usingPostgres } from './dbclient.js';
 import { setSetting } from './db.js';
 
@@ -53,6 +55,29 @@ export const FOOD_NOTES = {
       'Hot rice: mix in a spoonful with ghee and salt.',
       'Buttermilk, curd rice or idli batter: stir in a little for flavour.'],
     SPOON, ifctDried('Curry leaves')),
+  'Dried Chana Leaves': note(
+    ['Calcium: 2,420 to 2,800 mg', 'Potassium: 935 to 965 mg', 'Phosphorus: 347 to 388 mg', 'Magnesium: 126 to 140 mg', 'Zinc: 5.9 to 6.6 mg'],
+    ['Gargati bhaji: soak in hot water for 15 minutes, fry with garlic and green chili, then add besan, water and roasted peanut powder and simmer until thick.',
+      'Dry bhaji: soak, squeeze out the water, and cook with mustard seeds, garlic and onion. Sprinkle in a little roasted besan at the end.',
+      'Dal or thalipeeth: crumble a small handful into simmering dal, or knead it into the dough.'],
+    `${TYPICAL} They are for washed, fully dried leaves of four Indian varieties. A small handful is only a few grams.`,
+    `${study('a 2018 study of chana leaves at Haryana Agricultural University', '10.20546/ijcmas.2018.703.366')}
+A US Department of Agriculture study also found more of most minerals in chana leaves than in spinach or cabbage: https://www.ars.usda.gov/research/publications/publication/?seqNo115=138151`),
+  'Vetiver (Khus)': `Properties:
+- The fragrant roots of khus, a tall grass native to India
+- A warm, woody smell that lasts a long time
+- The smell comes from a natural oil in the roots, which is also used in perfumes
+- Traditionally used for cooling, and in Ayurveda, Siddha and Unani
+
+How to use:
+- Drinking water: rinse the roots well, leave a few strands in a matka or jug of water for 2 to 3 hours, then strain. Drink it the same day.
+- Khus sherbet: soak rinsed roots in water overnight, strain, then add sugar or jaggery and lemon.
+- Bath: leave a few roots in the bath water for a while before you use it.
+- Cool, fragrant air: hang the bunch at a window in hot weather and sprinkle it with water.
+- Use again: dry the roots after each use. They can be used until the smell fades.
+
+The roots are for smell and flavour, not for eating. These are traditional uses, not medical advice. If you are pregnant or take regular medicine, ask your doctor before drinking khus water.
+Source: a 2021 review of fragrant roots in Molecules https://doi.org/10.3390/molecules26113155 and a 2025 review of vetiver in Biomolecules https://doi.org/10.3390/biom15091312`,
   'Roselle Powder': note(
     ['Protein: 5.7 g', 'Crude fibre: 15.8 g', 'Fat: 1.2 g', 'Calcium: 1,675 mg', 'Potassium: 2,265 mg', 'Iron: 21.2 mg'],
     ['Cold sherbet: stir a teaspoon into water with jaggery or sugar and a pinch of salt.',
@@ -148,16 +173,25 @@ export const FOOD_NOTES = {
     SPOON, usda('Spices, ginger, ground', 170926)),
 };
 
-const done = () => one("SELECT value FROM settings WHERE key = 'food_notes'");
+/** Asked for after that: each line is filled in once, under its own setting. */
+const LATER = { notes_chana_vetiver: ['Dried Chana Leaves', 'Vetiver (Khus)'] };
 
-export async function addFoodNotes() {
+const fill = (name) => run(
+  "UPDATE products SET details = ?, updated_at = ? WHERE TRIM(name) = ? AND category <> 'seeds' AND (details IS NULL OR details = '')",
+  FOOD_NOTES[name], nowSql(), name);
+
+async function fillOnce(key, names) {
+  const done = () => one('SELECT value FROM settings WHERE key = ?', key);
   if (await done()) return;
   await tx(async () => {
     if (usingPostgres) await run('SELECT pg_advisory_xact_lock(727003)'); // two servers starting at once
     if (await done()) return;
-    for (const [name, text] of Object.entries(FOOD_NOTES)) {
-      await run("UPDATE products SET details = ?, updated_at = ? WHERE TRIM(name) = ? AND category = 'processed' AND (details IS NULL OR details = '')", text, nowSql(), name);
-    }
-    await setSetting('food_notes', nowSql());
+    for (const name of names) await fill(name);
+    await setSetting(key, nowSql());
   });
+}
+
+export async function addFoodNotes() {
+  await fillOnce('food_notes', Object.keys(FOOD_NOTES));
+  for (const [key, names] of Object.entries(LATER)) await fillOnce(key, names);
 }

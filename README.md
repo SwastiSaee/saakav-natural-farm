@@ -25,7 +25,7 @@ Public pages carried over from the old Google Site: Home, About us (family bios)
 
 The shop has sections (From the farm kitchen, Seasonal produce, Seeds, Crochet). A section only shows when it has products. Seeds are split into groups (Pulses and peas, Climbing beans, Vegetables, Leafy greens, Grains and oilseeds, Flowers and herbs), chosen under **Section** on the product's page; the groups and the lines at the top of a section are in `CATEGORIES` in `src/db.js`. A product marked **Price on request** shows an "Ask us" button that opens an email to the contact address (set in Admin → Settings) instead of an Add button; untick it and give it a price to sell it online.
 
-A product can have **Nutrition and recipes**, which opens from its card in the shop. The farm edits it on the product's own page. The first texts were put in once by `src/food-notes.js`, which also lists where every figure comes from. They are published figures for that kind of food, not tests of the farm's own batches, and each one names its source.
+A product can have **Nutrition and recipes**, which opens from its card in the shop. If the text has no recipes, as for vetiver, the button says **Properties and uses**. The farm edits it on the product's own page. The first texts were put in once by `src/food-notes.js`, which also lists where every figure comes from. They are published figures for that kind of food, not tests of the farm's own batches, and each one names its source.
 
 ## How stock works
 
