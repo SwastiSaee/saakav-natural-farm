@@ -66,7 +66,7 @@
     <label for="notify">Send new orders and questions to</label>
     <input id="notify" name="notify" value="<%= s.notify %>" placeholder="<%= s.email %>" inputmode="email" autocapitalize="off">
     <div class="hint">Up to 5 addresses, with a comma between them. Leave empty to use the address above.</div>
-    <% if (!mailReady) { %><div class="hint">These emails are not switched on yet: the farm's Gmail address and app password still have to be added in Netlify.</div><% } %>
+    <% if (!mailReady) { %><div class="hint">These emails are not switched on yet: the app password from the farm's Gmail account still has to be added in Netlify.</div><% } %>
   </div>
   <h2>FSSAI</h2>
   <div class="field">

@@ -1,8 +1,8 @@
 // Emails to the farm: a paid order, or a question sent with "Ask us".
 //
-// They go out through the farm's own Gmail account, so customers' details stay with the farm. Needs
-// GMAIL_USER and GMAIL_APP_PASSWORD (README, "Emails to the farm"); without them nothing is sent, and
-// orders and questions are still in Farm admin. An email that fails is tried again by the timed job
+// They go out through the farm's own Gmail account, so customers' details stay with the farm. Needs that
+// account's app password in GMAIL_APP_PASSWORD (README, "Emails to the farm"); without it nothing is sent,
+// and orders and questions are still in Farm admin. An email that fails is tried again by the timed job
 // (netlify/functions/keep-awake.mjs) for a day. It never gets in the way of the customer's order.
 import nodemailer from 'nodemailer';
 import { all, one, run, nowSql } from './dbclient.js';
@@ -12,9 +12,9 @@ import { ensurePages } from './pages.js';
 import { paymentMode } from './payments.js';
 import { emailList, rupees } from './util.js';
 
-const USER = (process.env.GMAIL_USER || '').trim();
+const USER = 'saakavnaturalfarm@gmail.com'; // the account the app password was made in
 const PASSWORD = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s/g, ''); // Google shows it in groups of four
-export const mailReady = !!(USER && PASSWORD);
+export const mailReady = !!PASSWORD;
 
 const SITE = (process.env.URL || 'https://saakav-natural-farm.netlify.app').replace(/\/$/, ''); // Netlify sets URL
 const port = Number(process.env.SMTP_PORT || 465);
@@ -113,6 +113,6 @@ export async function sendTest() {
     return null;
   } catch (err) {
     console.error(`Test email was not sent: ${err.code || err.message}`);
-    return err.code === 'EAUTH' ? 'Gmail did not accept the address or the app password. Please check both in Netlify.' : 'The email could not be sent just now. Please try again in a few minutes.';
+    return err.code === 'EAUTH' ? `Gmail did not accept the app password. Please check it in Netlify. It has to be made in the farm's own Gmail account, ${USER}.` : 'The email could not be sent just now. Please try again in a few minutes.';
   }
 }
