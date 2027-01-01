@@ -33,7 +33,7 @@
     <% if (customer) { %>
       <label class="check"><input type="checkbox" name="save_details" value="1" checked> Save these details to my account</label>
     <% } %>
-    <button class="btn btn-primary btn-wide">Continue to payment · <%= rupees(subtotal + delivery) %></button>
+    <button class="btn btn-primary btn-wide"><span>Continue to payment<span data-pay-total><%= delivery === null ? '' : ' · ' + rupees(subtotal + delivery) %></span></span></button>
     <p class="muted small-text agree-note">By placing this order you agree to our <a href="/terms">terms</a>, <a href="/shipping">shipping</a> and <a href="/refunds">refund</a> policies.</p>
   </form>
 
@@ -44,9 +44,12 @@
         <li><span><%= l.p.name %> <span class="muted">· <%= l.p.unit %> × <%= l.qty %></span></span><span><%= rupees(l.total) %></span></li>
       <% }) %>
     </ul>
-    <div class="summary-row"><span>Delivery</span><span><%= delivery ? rupees(delivery) : 'Free' %></span></div>
-    <div class="summary-row grand"><span>Total</span><span><%= rupees(subtotal + delivery) %></span></div>
+    <div aria-live="polite">
+      <div class="summary-row"><span>Delivery</span><span data-delivery><%= delivery === null ? 'Needs your pincode' : delivery ? rupees(delivery) : 'Free' %></span></div>
+      <div class="summary-row grand"><span data-total-label><%= delivery === null ? 'Total before delivery' : 'Total' %></span><span data-total><%= rupees(subtotal + delivery) %></span></div>
+    </div>
     <p class="muted small-text"><a href="/cart">Change basket</a></p>
   </aside>
 </div>
+<% if (byWeight) { %><script src="/js/checkout.js" data-subtotal="<%= rupees(subtotal) %>" defer></script><% } %>
 <%- include('partials/foot') %>

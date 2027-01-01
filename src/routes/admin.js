@@ -5,17 +5,20 @@ import { listPosts, getPost, createPost, updatePost, deletePost, validDate, clea
 import site from './site-admin.js';
 import {
   getAdminByUsername, adminSessionKey, listAllProducts, getProduct, createProduct, updateProduct, setStock,
-  stockHistory, getSetting, setSetting, CATEGORIES, categoryKeys,
+  stockHistory, getSetting, getSettings, setSetting, CATEGORIES, categoryKeys,
 } from '../db.js';
 import {
   findOrders, getOrder, setOrderStatus, cancelOrder, setAdminNote, salesByProduct,
   dashboardCounts, expireStaleOrders, SOLD_STATUSES,
 } from '../orders.js';
+import { tx } from '../dbclient.js';
 import { checkPasswordOrDummy, tooManyAttempts, recordFailure, clearFailures, safeNext } from '../auth.js';
 import {
-  toPaise, trimmed, presetRange, istDayStartUtc, addDays, todayIst, istDisplay, csvEscape, STATUS_LABELS,
+  toPaise, trimmed, validPincode, presetRange, istDayStartUtc, addDays, todayIst, istDisplay, csvEscape, STATUS_LABELS,
 } from '../util.js';
 import { paymentMode, isTestKey, webhookConfigured } from '../payments.js';
+import { deliverySettings, productGrams, validRates, ZONES, SLABS } from '../delivery.js';
+import { stateOf } from '../pincodes.js';
 
 const r = Router();
 
@@ -90,7 +93,8 @@ r.get('/products', async (req, res) => {
   res.render('admin/products', { title: 'Products & stock', products: await listAllProducts() });
 });
 
-function readProduct(body) {
+function readProduct(body, settings) {
+  const weight = trimmed(body.weight_g, 20);
   const p = {
     name: trimmed(body.name, 120),
     name_local: trimmed(body.name_local, 120),
@@ -102,12 +106,15 @@ function readProduct(body) {
     sort: Math.floor(Number(body.sort)) || 0,
     category: categoryKeys.includes(body.category) ? body.category : 'processed',
     enquire_only: !!body.enquire_only,
+    weight_g: weight ? Number(weight) : null,
   };
   const errors = {};
   if (!p.name) errors.name = 'Name is needed';
   if (!p.unit) errors.unit = 'Say what one unit is, e.g. 50 g';
   if (p.enquire_only && (String(body.price ?? '').trim() === '')) p.price_paise = 0;
   else if (!Number.isFinite(p.price_paise) || p.price_paise <= 0) errors.price = 'Enter a price in rupees, or tick "Price on request"';
+  if (weight && !(Number.isInteger(p.weight_g) && p.weight_g > 0 && p.weight_g <= 100000)) errors.weight_g = 'Enter the weight in grams as a whole number, e.g. 250';
+  else if (deliverySettings(settings).byWeight && !p.enquire_only && !productGrams(p)) errors.weight_g = 'Enter the weight in grams: delivery is charged by weight';
   if (body.stock !== undefined && (!Number.isInteger(p.stock) || p.stock < 0)) errors.stock = 'Stock must be 0 or more';
   return { p, errors };
 }
@@ -117,7 +124,7 @@ r.get('/products/new', async (req, res) => {
 });
 
 r.post('/products/new', upload.single('image'), async (req, res) => {
-  const { p, errors } = readProduct(req.body);
+  const { p, errors } = readProduct(req.body, req.settings);
   if (Object.keys(errors).length) {
     return res.status(422).render('admin/product-form', { title: 'Add product', product: { ...req.body, active: !!req.body.active }, errors, history: [] });
   }
@@ -140,10 +147,10 @@ r.post('/products/:id', upload.single('image'), async (req, res) => {
   const existing = await getProduct(id);
   if (!existing) return res.redirect('/admin/products');
   const { stock, ...body } = req.body; // stock is changed with its own form
-  const { p, errors } = readProduct(body);
+  const { p, errors } = readProduct(body, req.settings);
   if (Object.keys(errors).length) {
     return res.status(422).render('admin/product-form', {
-      title: existing.name, product: { ...existing, ...req.body, active: !!req.body.active }, errors, history: await stockHistory(id),
+      title: existing.name, product: { ...existing, ...req.body, active: !!req.body.active, enquire_only: !!req.body.enquire_only }, errors, history: await stockHistory(id),
     });
   }
   if (req.file) p.image = await saveImage(req.file);
@@ -194,7 +201,8 @@ r.get('/orders', async (req, res) => {
 r.get('/orders/:id', async (req, res) => {
   const order = await getOrder(Number(req.params.id));
   if (!order) return res.redirect('/admin/orders');
-  res.render('admin/order', { title: `Order ${order.order_no}`, order });
+  const zone = ZONES.find((z) => z.key === order.delivery_zone)?.label;
+  res.render('admin/order', { title: `Order ${order.order_no}`, order, zone });
 });
 
 r.post('/orders/:id/status', async (req, res) => {
@@ -274,28 +282,63 @@ r.get('/reports.csv', async (req, res) => {
 });
 
 // ---------- settings ----------
-r.get('/settings', async (req, res) => {
-  res.render('admin/settings', {
-    title: 'Settings',
+async function showSettings(res, { delivery, errors = [] } = {}) {
+  const d = deliverySettings(await getSettings());
+  res.status(errors.length ? 422 : 200).render('admin/settings', {
+    title: 'Settings', ZONES, SLABS, errors,
+    // What was just typed, when something in it needs correcting; otherwise what is saved.
+    d: delivery || { ...d, flat: d.flat / 100, freeAbove: d.freeAbove / 100 },
+    farmState: d.from ? stateOf(d.from) : null,
     s: {
-      delivery: Number(await getSetting('delivery_paise')) / 100,
-      freeAbove: Number(await getSetting('free_delivery_above_paise')) / 100,
       notice: await getSetting('shop_notice'),
       email: await getSetting('contact_email'),
       fssai: await getSetting('fssai_no'),
     },
   });
+}
+
+r.get('/settings', (req, res) => showSettings(res));
+
+r.post('/settings/delivery', async (req, res) => {
+  const b = req.body;
+  const text = (v) => trimmed(v, 20);
+  const number = (v) => (text(v) === '' ? 0 : Number(text(v).replace(/[,₹\s]/g, '')));
+  const typed = {
+    byWeight: b.mode === 'weight',
+    flat: text(b.flat), freeAbove: text(b.free_above),
+    from: text(b.farm_pincode).replace(/\s/g, ''), packing: text(b.packing_g), gst: text(b.postage_gst),
+    rates: [...SLABS, 'more'].map((_, i) => ZONES.map((z, j) => text(b[`rate_${i}_${j}`]))),
+  };
+  const errors = [];
+  const flat = toPaise(typed.flat || 0);
+  const freeAbove = toPaise(typed.freeAbove || 0);
+  const packing = number(typed.packing);
+  const gst = number(typed.gst);
+  // An empty box would quietly mean free postage, so every rate has to be filled in.
+  const rates = typed.rates.map((row) => row.map((v) => (v === '' ? NaN : number(v))));
+  if (!Number.isFinite(flat) || !Number.isFinite(freeAbove)) errors.push('The delivery charge and the free delivery amount must be numbers.');
+  if (!Number.isInteger(packing) || packing < 0 || packing > 20000) errors.push('The box and packing weight must be in grams, as a whole number.');
+  if (!(gst >= 0 && gst <= 100)) errors.push('GST must be a percentage, such as 18.');
+  if (!validRates(rates)) errors.push('Every box in the postage table needs an amount in rupees.');
+  if (typed.byWeight ? !validPincode(typed.from) || !stateOf(typed.from) : typed.from && !validPincode(typed.from)) {
+    errors.push('Enter the 6-digit pincode you post parcels from.');
+  }
+  if (typed.byWeight) {
+    const without = (await listAllProducts()).filter((p) => !p.enquire_only && !productGrams(p));
+    if (without.length) errors.push(`These products need a weight first (open each one in Products & stock): ${without.map((p) => p.name).join(', ')}.`);
+  }
+  if (errors.length) return showSettings(res, { delivery: typed, errors });
+
+  const values = {
+    delivery_paise: flat, free_delivery_above_paise: freeAbove, farm_pincode: typed.from,
+    packing_g: packing, postage_gst: gst, delivery_rates: JSON.stringify(rates), delivery_mode: typed.byWeight ? 'weight' : 'flat',
+  };
+  await tx(async () => { for (const [key, value] of Object.entries(values)) await setSetting(key, value); });
+  req.flash('ok', typed.byWeight ? 'Saved. Delivery is now charged by weight and pincode.' : 'Saved. Every order now has the same delivery charge.');
+  res.redirect('/admin/settings');
 });
 
 r.post('/settings', async (req, res) => {
-  const delivery = toPaise(req.body.delivery || 0);
-  const freeAbove = toPaise(req.body.free_above || 0);
-  if (!Number.isFinite(delivery) || !Number.isFinite(freeAbove)) {
-    req.flash('error', 'Delivery amounts must be numbers.');
-    return res.redirect('/admin/settings');
-  }
-  await setSetting('delivery_paise', delivery);
-  await setSetting('free_delivery_above_paise', freeAbove);
   await setSetting('shop_notice', trimmed(req.body.notice, 300));
   const email = trimmed(req.body.email, 200);
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) await setSetting('contact_email', email);

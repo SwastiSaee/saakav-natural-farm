@@ -33,6 +33,6 @@ Only the admin can see or change anything in this section.
 ## Open decisions
 - Payment gateway: Razorpay is a common choice in India (UPI, cards, netbanking). The farm needs its own merchant account and KYC.
 - Hosting and domain name.
-- Delivery: which pincodes are served, and any delivery charges.
+- Delivery: which pincodes are served. (Charges: flat, or by weight and pincode, set in Admin → Settings.)
 - Who the admin users are (one login, or several).
 - Customer sign-in method: phone + password for now; OTP by SMS later would need an SMS provider.

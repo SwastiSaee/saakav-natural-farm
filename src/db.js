@@ -14,6 +14,11 @@ export const categoryKeys = CATEGORIES.map((c) => c.key);
 const SETTING_DEFAULTS = {
   delivery_paise: '0',            // flat delivery charge
   free_delivery_above_paise: '0', // 0 = never free
+  delivery_mode: 'flat',          // or 'weight': by weight and pincode, see delivery.js
+  farm_pincode: '',               // where parcels are posted from; only the farm sees it
+  packing_g: '100',               // the box and packing, added to every parcel
+  postage_gst: '18',              // percent
+  delivery_rates: '',             // JSON; empty = the India Post rates in delivery.js
   shop_notice: '',                // short message shown at the top of the shop
   contact_email: 'saakavnaturalfarm@gmail.com',
   fssai_no: '',                   // 14-digit FSSAI registration/licence number; shown on the site once set
@@ -45,10 +50,10 @@ export const getProductsByIds = async (ids) =>
 export function createProduct(p) {
   return tx(async () => {
     const { id } = await one(
-      `INSERT INTO products (name, name_local, description, unit, price_paise, stock, active, image, sort, category, enquire_only)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+      `INSERT INTO products (name, name_local, description, unit, price_paise, stock, active, image, sort, category, enquire_only, weight_g)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
       p.name, p.name_local || null, p.description || '', p.unit, p.price_paise || 0, p.stock || 0,
-      p.active ? 1 : 0, p.image || null, p.sort || 0, p.category || 'processed', p.enquire_only ? 1 : 0
+      p.active ? 1 : 0, p.image || null, p.sort || 0, p.category || 'processed', p.enquire_only ? 1 : 0, p.weight_g || null
     );
     if (p.stock) await run('INSERT INTO stock_log (product_id, change, stock_after, reason, created_at) VALUES (?, ?, ?, ?, ?)', id, p.stock, p.stock, 'manual', nowSql());
     return id;
@@ -58,9 +63,9 @@ export function createProduct(p) {
 export async function updateProduct(id, p) {
   await run(
     `UPDATE products SET name = ?, name_local = ?, description = ?, unit = ?, price_paise = ?, active = ?,
-       image = COALESCE(?, image), sort = ?, category = ?, enquire_only = ?, updated_at = ? WHERE id = ?`,
+       image = COALESCE(?, image), sort = ?, category = ?, enquire_only = ?, weight_g = ?, updated_at = ? WHERE id = ?`,
     p.name, p.name_local || null, p.description || '', p.unit, p.price_paise || 0, p.active ? 1 : 0,
-    p.image || null, p.sort || 0, p.category || 'processed', p.enquire_only ? 1 : 0, nowSql(), id
+    p.image || null, p.sort || 0, p.category || 'processed', p.enquire_only ? 1 : 0, p.weight_g || null, nowSql(), id
   );
 }
 

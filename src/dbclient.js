@@ -6,7 +6,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { SQLITE_SCHEMA, POSTGRES_SCHEMA, SQLITE_ADDED_COLUMNS } from './schema.js';
+import { SQLITE_SCHEMA, POSTGRES_SCHEMA, ADDED_COLUMNS } from './schema.js';
 
 // DATABASE_URL; or the names hosts' Supabase/Postgres add-ons use: SUPABASE_DATABASE_URL
 // (Netlify's Supabase extension), NETLIFY_DB_URL (Netlify Database), POSTGRES_URL (Vercel).
@@ -36,7 +36,7 @@ async function sqliteBackend() {
   const db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   db.exec(SQLITE_SCHEMA);
-  for (const [table, col, def] of SQLITE_ADDED_COLUMNS) {
+  for (const [table, col, def] of ADDED_COLUMNS) {
     const has = db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col);
     if (!has) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
   }
@@ -89,6 +89,12 @@ async function postgresBackend() {
     ssl: local ? false : 'require',
     onnotice: () => {},
   });
+  try {
+    await addColumns(sql);
+  } catch (err) {
+    await sql.end({ timeout: 5 }).catch(() => {});
+    throw err;
+  }
   const conn = () => inTx.getStore() || sql;
   return {
     all: async (q, p) => [...(await conn().unsafe(toDollar(q), clean(p)))],
@@ -100,8 +106,20 @@ async function postgresBackend() {
   };
 }
 
+/** Adds the columns an older database does not have yet. Looks first, so it normally changes nothing. */
+async function addColumns(sql) {
+  const have = await sql.unsafe("SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public'");
+  const names = new Set(have.map((c) => `${c.table_name}.${c.column_name}`));
+  for (const [table, col, def] of ADDED_COLUMNS) {
+    // The "if"s cover a new, empty database and two servers starting at once.
+    if (!names.has(`${table}.${col}`)) await sql.unsafe(`ALTER TABLE IF EXISTS public.${table} ADD COLUMN IF NOT EXISTS ${col} ${def}`);
+  }
+}
+
 let backendPromise;
-const backend = () => (backendPromise ||= usingPostgres ? postgresBackend() : sqliteBackend());
+// If connecting fails, the next request tries again.
+const backend = () => (backendPromise ||= (usingPostgres ? postgresBackend() : sqliteBackend())
+  .catch((err) => { backendPromise = null; throw err; }));
 
 export const all = async (sql, ...p) => (await backend()).all(sql, p);
 export const one = async (sql, ...p) => (await backend()).one(sql, p);

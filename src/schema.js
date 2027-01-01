@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS products (
   image         TEXT,
   category      TEXT NOT NULL DEFAULT 'processed',
   enquire_only  INTEGER NOT NULL DEFAULT 0,
+  weight_g      INTEGER,
   sort          INTEGER NOT NULL DEFAULT 0,
   created_at    TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
@@ -44,6 +45,8 @@ CREATE TABLE IF NOT EXISTS orders (
   subtotal_paise      INTEGER NOT NULL,
   delivery_paise      INTEGER NOT NULL DEFAULT 0,
   total_paise         INTEGER NOT NULL,
+  weight_g            INTEGER,
+  delivery_zone       TEXT,
   status              TEXT NOT NULL DEFAULT 'awaiting_payment',
   razorpay_order_id   TEXT UNIQUE,
   razorpay_payment_id TEXT,
@@ -139,10 +142,14 @@ CREATE TABLE IF NOT EXISTS media (
 );
 `;
 
-// Columns added after the first version, for older local databases.
-export const SQLITE_ADDED_COLUMNS = [
+// Columns added after the first version. dbclient.js adds the missing ones to an older database,
+// here and online, when the site starts.
+export const ADDED_COLUMNS = [
   ['products', 'category', "TEXT NOT NULL DEFAULT 'processed'"],
   ['products', 'enquire_only', 'INTEGER NOT NULL DEFAULT 0'],
+  ['products', 'weight_g', 'INTEGER'],
+  ['orders', 'weight_g', 'INTEGER'],
+  ['orders', 'delivery_zone', 'TEXT'],
 ];
 
 const NOW = `(to_char(now() AT TIME ZONE 'utc', 'YYYY-MM-DD HH24:MI:SS'))`;
@@ -161,6 +168,7 @@ CREATE TABLE IF NOT EXISTS products (
   image         TEXT,
   category      TEXT NOT NULL DEFAULT 'processed',
   enquire_only  INTEGER NOT NULL DEFAULT 0,
+  weight_g      INTEGER,
   sort          INTEGER NOT NULL DEFAULT 0,
   created_at    TEXT NOT NULL DEFAULT ${NOW},
   updated_at    TEXT NOT NULL DEFAULT ${NOW}
@@ -191,6 +199,8 @@ CREATE TABLE IF NOT EXISTS orders (
   subtotal_paise      INTEGER NOT NULL,
   delivery_paise      INTEGER NOT NULL DEFAULT 0,
   total_paise         INTEGER NOT NULL,
+  weight_g            INTEGER,
+  delivery_zone       TEXT,
   status              TEXT NOT NULL DEFAULT 'awaiting_payment',
   razorpay_order_id   TEXT UNIQUE,
   razorpay_payment_id TEXT,
