@@ -54,7 +54,7 @@
         <div class="product-foot">
           <% if (p.enquire_only) { %>
             <div class="price on-request">Price on request</div>
-            <a class="btn" href="mailto:<%= contactEmail %>?subject=<%= encodeURIComponent('Enquiry: ' + p.name) %>">Ask us</a>
+            <a class="btn" href="/ask/<%= p.id %>" aria-label="Ask us about <%= p.name %>">Ask us</a>
           <% } else { %>
             <div class="price"><%= rupees(p.price_paise) %> <span class="unit">/ <%= p.unit %></span></div>
             <% if (out) { %>

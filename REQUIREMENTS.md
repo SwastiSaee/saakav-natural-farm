@@ -16,7 +16,7 @@ The farm sells its own produce, processed foods, seeds and crochet. These requir
 - The order is accepted only if there is enough stock when it is placed. A successful order reduces the stock.
 
 - The site also carries over everything from the old Google Site (sites.google.com/view/saakav-natural-farm): home, family bios, Ninho, journal, contact.
-- Shop sections: farm kitchen, seasonal produce, seeds, crochet. Items without a price are shown as "Price on request" with an email link.
+- Shop sections: farm kitchen, seasonal produce, seeds, crochet. Items without a price are shown as "Price on request" with an "Ask us" form.
 
 ## Admin side (behind an admin login)
 Only the admin can see or change anything in this section.

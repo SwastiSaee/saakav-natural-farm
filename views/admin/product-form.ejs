@@ -66,7 +66,7 @@
       <% if (product.image) { %><img src="<%= product.image %>" alt="" class="thumb"><% } %>
       <input id="image" name="image" type="file" data-shrink accept="image/jpeg,image/png,image/webp">
     </div>
-    <label class="check"><input type="checkbox" name="enquire_only" value="1" <%= product.enquire_only ? 'checked' : '' %>> Price on request: show it, but customers write to you instead of ordering online</label>
+    <label class="check"><input type="checkbox" name="enquire_only" value="1" <%= product.enquire_only ? 'checked' : '' %>> Price on request: customers send you a question with "Ask us" instead of ordering online</label>
     <label class="check"><input type="checkbox" name="active" value="1" <%= product.active ? 'checked' : '' %>> Show in the shop</label>
     <button class="btn btn-primary">Save</button>
   </form>

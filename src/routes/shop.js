@@ -12,6 +12,8 @@ import {
 } from '../payments.js';
 import { quoteDelivery, deliverySettings } from '../delivery.js';
 import { cleanPhone, validPincode, validEmail, trimmed, rupees } from '../util.js';
+import { addQuestion } from '../questions.js';
+import { tellFarmAboutOrder, tellFarmAboutQuestion } from '../notify.js';
 
 const r = Router();
 const MAX_QTY = 50;
@@ -59,6 +61,46 @@ r.get('/journal/:slug', async (req, res) => {
   const post = await getPostBySlug(req.params.slug);
   if (!post) return res.status(404).render('error', { title: 'Page not found', message: 'We could not find that journal entry.' });
   res.render('post', { title: post.title, description: post.excerpt, post });
+});
+
+// ---------- "Ask us", on products marked "Price on request" ----------
+async function askable(req) {
+  const p = await getProduct(Number(req.params.id));
+  return p && p.active && p.enquire_only ? p : null;
+}
+const askBack = (p) => `/shop?c=${p.category}#p${p.id}`;
+
+r.get('/ask/:id', async (req, res) => {
+  const product = await askable(req);
+  if (!product) return res.redirect('/shop');
+  const known = req.customer || req.session.lastDetails || {};
+  res.render('ask', { title: `Ask about ${product.name}`, product, back: askBack(product), form: { name: known.name, phone: known.phone, email: known.email }, errors: {} });
+});
+
+r.post('/ask/:id', async (req, res) => {
+  const product = await askable(req);
+  if (!product) return res.redirect('/shop');
+  const q = {
+    message: trimmed(req.body.message, 1000).replace(/\r\n?/g, '\n'), name: trimmed(req.body.name, 100),
+    phone: cleanPhone(req.body.phone), email: trimmed(req.body.email, 200),
+  };
+  const errors = {};
+  if (q.message.length < 3) errors.message = 'Please write your question';
+  if (q.name.length < 2) errors.name = 'Please enter your name';
+  if (!q.phone && trimmed(req.body.phone)) errors.phone = 'Please enter a 10-digit mobile number';
+  if (!validEmail(q.email)) errors.email = 'This email does not look right';
+  if (!q.email && !trimmed(req.body.phone)) errors.phone = 'Please enter your mobile number or your email';
+  const again = (status) => res.status(status).render('ask', { title: `Ask about ${product.name}`, product, back: askBack(product), form: req.body, errors });
+  if (Object.keys(errors).length) return again(422);
+
+  // A machine fills in the box people cannot see. It gets the same answer, and nothing is saved.
+  if (!req.body.leave_empty) {
+    const id = await addQuestion(product, q);
+    if (!id) { errors.form = 'We are getting a lot of questions just now. Please try again in an hour.'; return again(429); }
+    await tellFarmAboutQuestion(id);
+  }
+  req.flash('ok', `Thank you. We have your question about ${product.name} and will write back soon.`);
+  res.redirect(askBack(product));
 });
 
 // ---------- basket ----------
@@ -207,6 +249,7 @@ r.post('/pay/:id/verify', async (req, res) => {
     return res.status(400).json({ ok: false, message: 'Payment could not be verified. If money was taken, contact us with your order number.' });
   }
   const updated = await markPaid(order.id, razorpay_payment_id);
+  await tellFarmAboutOrder(updated);
   res.json({ ok: true, next: paidRedirect(req, updated) });
 });
 
@@ -216,6 +259,7 @@ r.post('/pay/:id/practice', async (req, res) => {
   const order = await ownOrder(req);
   if (!order) return res.redirect('/cart');
   const updated = await markPaid(order.id, 'practice_' + crypto.randomBytes(6).toString('hex'));
+  await tellFarmAboutOrder(updated);
   res.redirect(paidRedirect(req, updated));
 });
 

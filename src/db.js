@@ -42,6 +42,7 @@ const SETTING_DEFAULTS = {
   delivery_rates: '',             // JSON; empty = the India Post rates in delivery.js
   shop_notice: '',                // short message shown at the top of the shop
   contact_email: 'saakavnaturalfarm@gmail.com',
+  notify_email: '',               // who gets emails about orders and questions; empty = contact_email
   fssai_no: '',                   // 14-digit FSSAI registration/licence number; shown on the site once set
 };
 /** All settings at once (one query per page). */

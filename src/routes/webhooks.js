@@ -6,6 +6,7 @@
 import express, { Router } from 'express';
 import { verifyWebhook } from '../payments.js';
 import { getOrderByRazorpayId, markPaid } from '../orders.js';
+import { tellFarmAboutOrder } from '../notify.js';
 
 const r = Router();
 
@@ -19,7 +20,7 @@ r.post('/razorpay', express.raw({ type: 'application/json', limit: '100kb' }), a
   const payment = event?.payload?.payment?.entity;
   if (['payment.captured', 'order.paid'].includes(event.event) && payment?.order_id) {
     const order = await getOrderByRazorpayId(payment.order_id);
-    if (order && payment.amount === order.total_paise) await markPaid(order.id, payment.id);
+    if (order && payment.amount === order.total_paise) await tellFarmAboutOrder(await markPaid(order.id, payment.id));
     else if (order) console.error(`Webhook amount mismatch for ${order.order_no}`);
   }
   res.json({ ok: true });

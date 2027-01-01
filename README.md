@@ -23,7 +23,7 @@ npm start        # http://localhost:3000
 
 Public pages carried over from the old Google Site: Home, About us (family bios), Ninho (the house), Journal (posts live in `src/content/journal.js`), Contact, and the Shop. The old site's Gallery, Social Media and Volunteering pages were empty, so they were not carried over.
 
-The shop has sections (From the farm kitchen, Seasonal produce, Seeds, Crochet). A section only shows when it has products. Seeds are split into groups (Pulses and peas, Climbing beans, Vegetables, Leafy greens, Grains and oilseeds, Flowers and herbs), chosen under **Section** on the product's page; the groups and the lines at the top of a section are in `CATEGORIES` in `src/db.js`. A product marked **Price on request** shows an "Ask us" button that opens an email to the contact address (set in Admin → Settings) instead of an Add button; untick it and give it a price to sell it online.
+The shop has sections (From the farm kitchen, Seasonal produce, Seeds, Crochet). A section only shows when it has products. Seeds are split into groups (Pulses and peas, Climbing beans, Vegetables, Leafy greens, Grains and oilseeds, Flowers and herbs), chosen under **Section** on the product's page; the groups and the lines at the top of a section are in `CATEGORIES` in `src/db.js`. A product marked **Price on request** shows an "Ask us" button instead of an Add button; untick it and give it a price to sell it online. "Ask us" opens a short form on the site. What customers send is listed in Admin → **Questions**, with buttons to answer by WhatsApp, phone or email.
 
 A product can have **Nutrition and recipes**, which opens from its card in the shop. If the text has no recipes, as for vetiver, the button says **Properties and uses**. The farm edits it on the product's own page. The first texts were put in once by `src/food-notes.js`, which also lists where every figure comes from. They are published figures for that kind of food, not tests of the farm's own batches, and each one names its source.
 
@@ -49,6 +49,17 @@ For weight and pincode:
 - The order's page in Admin shows the weight and zone it was charged for.
 
 With either, orders above a chosen amount can be free.
+
+## Emails to the farm
+
+The farm gets an email for every paid order and every "Ask us" question. An order's email has the name, town, items and total; the address and phone number stay in Admin. The emails are sent through the farm's own Gmail account, so no other company sees them.
+
+To switch it on (once):
+1. Sign in to the farm's Google account, turn on **2-Step Verification**, then make an app password at https://myaccount.google.com/apppasswords.
+2. In Netlify → Project configuration → Environment variables, add `GMAIL_USER` (the farm's Gmail address) and `GMAIL_APP_PASSWORD` (the 16 letters), both for Production. They take effect with the next deploy (Deploys → Trigger deploy).
+3. In Admin → Settings, choose who gets the emails and press **Send a test email**.
+
+Without these, nothing is sent and everything else works the same. If an email fails, the order still goes through, and the timed job tries the email again for a day (`src/notify.js`).
 
 ## Payments (Razorpay)
 
@@ -92,6 +103,9 @@ This adds another admin or changes a password.
 | `src/food-notes.js` | The first nutrition and recipe texts, filled in once, with their sources |
 | `src/seed-packets.js` | The January 2027 seed packets, their sowing notes and corrected names, put in once; packets asked for later go in `LATER` |
 | `src/visit-notes.js` | Directions, a map and places nearby on the Visit & contact page, put in once |
+| `src/text-fixes.js` | Small corrections to the wording of live pages, each made once |
+| `src/questions.js` | Questions sent with "Ask us" |
+| `src/notify.js` | Emails to the farm about orders and questions |
 | `src/pincodes.js` | Which state each pincode is in (from GeoNames, CC BY 4.0) |
 | `src/payments.js` | Razorpay order creation and signature checks |
 | `src/content/journal.js` | Journal posts |
@@ -130,10 +144,10 @@ Vercel's free plan does not allow commercial use, so the plan is **Netlify** (it
 
 ### Netlify
 - `netlify.toml` serves `public/` directly and sends every other request to `netlify/functions/app.mjs`, which runs the Express app. Product photos go to **Netlify Blobs** and are served from `/photos/...`.
-- Environment variables: the database connection (`DATABASE_URL`, or `SUPABASE_DATABASE_URL` as Netlify's Supabase extension names it), `SESSION_SECRET` (long random), `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`. Before Razorpay is ready, `ALLOW_PRACTICE_PAYMENTS=1` runs a trial copy with a banner on every page.
+- Environment variables: the database connection (`DATABASE_URL`, or `SUPABASE_DATABASE_URL` as Netlify's Supabase extension names it), `SESSION_SECRET` (long random), `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, and `GMAIL_USER` and `GMAIL_APP_PASSWORD` for the emails to the farm. Before Razorpay is ready, `ALLOW_PRACTICE_PAYMENTS=1` runs a trial copy with a banner on every page.
 - Free plan: 300 credits a month. A production deploy costs 15, 10,000 page/file requests cost 2, 1 GB of traffic costs 20. If credits run out the site stops until next month, so deploy in batches rather than after every small change.
 - Requests are limited to 6 MB, so photos are made smaller in the browser before they are sent (4 MB at most).
-- `netlify/functions/keep-awake.mjs` runs every 6 hours: it touches the database so a free Supabase project is never paused for being idle, and releases unpaid stock holds even when nobody visits. Netlify only runs it on the published site.
+- `netlify/functions/keep-awake.mjs` runs every 6 hours: it touches the database so a free Supabase project is never paused for being idle, releases unpaid stock holds even when nobody visits, and tries again with emails that did not go out. Netlify only runs it on the published site.
 
 ### Database
 - Supabase: create a project, copy the **Transaction pooler** connection string (port 6543), then from this computer run `DATABASE_URL='postgresql://...' npm run setup` (tables with row level security on, admin login from `.env`, the product list). Free projects pause after a week with little activity; restoring is a click in the Supabase dashboard.
