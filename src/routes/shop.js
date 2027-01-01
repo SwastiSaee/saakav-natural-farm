@@ -13,8 +13,9 @@ import {
 import { quoteDelivery, deliverySettings } from '../delivery.js';
 import { cleanPhone, validPincode, validEmail, trimmed, rupees } from '../util.js';
 import { addQuestion } from '../questions.js';
+import { readReview, sendReview } from '../reviews.js';
 import { productPath, productTitle, productDescription, productData, categoryOf } from '../search.js';
-import { tellFarmAboutOrder, tellFarmAboutQuestion } from '../notify.js';
+import { tellFarmAboutOrder, tellFarmAboutQuestion, tellFarmAboutReview } from '../notify.js';
 
 const r = Router();
 const MAX_QTY = 50;
@@ -112,6 +113,28 @@ r.post('/ask/:id', async (req, res) => {
   }
   req.flash('ok', `Thank you. We have your question about ${product.name} and will write back soon.`);
   res.redirect(askBack(product));
+});
+
+// ---------- a review from a customer; the farm decides whether it is shown ----------
+r.get('/review', (req, res) => {
+  const known = req.customer || req.session.lastDetails || {};
+  res.render('review', { title: 'Write a review', form: { name: known.name?.split(' ')[0] }, errors: {} });
+});
+
+r.post('/review', async (req, res) => {
+  const { v } = readReview(req.body);
+  const errors = {};
+  if (v.quote.length < 5) errors.quote = 'Please write a few words';
+  if (v.name.length < 2) errors.name = 'Please enter your name';
+  const again = (status) => res.status(status).render('review', { title: 'Write a review', form: req.body, errors });
+  if (Object.keys(errors).length) return again(422);
+  if (!req.body.leave_empty) { // only a machine fills in the box people cannot see
+    const id = await sendReview(v);
+    if (!id) { errors.form = 'We are getting a lot of messages just now. Please try again in an hour.'; return again(429); }
+    await tellFarmAboutReview(id);
+  }
+  req.flash('ok', 'Thank you for your review. We will read it soon.');
+  res.redirect('/shop');
 });
 
 // ---------- basket ----------

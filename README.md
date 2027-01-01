@@ -47,7 +47,7 @@ The page is `public/js/editor/products.js`; the checks and saving are in `src/pr
 
 ## Reviews
 
-The farm types what customers have said in Admin → **Reviews**. They show as quotes in the **Customer reviews** block on the home page and the shop, the newest first. Nothing shows until there is a review. With **Edit this page**, the block can be moved, taken out or added to other pages.
+The farm types what customers have said in Admin → **Reviews**. Customers can also send one themselves at `/review` (there is a link beside the reviews, and on the order page once an order is sent). Those wait in Admin → Reviews until the farm presses **Show on the site**, and the farm gets an email about each one. Reviews show as quotes in the **Customer reviews** block on the home page and the shop, the newest first. Nothing shows until there is a review. With **Edit this page**, the block can be moved, taken out or added to other pages.
 
 ## How stock works
 
@@ -74,7 +74,7 @@ With either, orders above a chosen amount can be free.
 
 ## Emails to the farm
 
-The farm gets an email for every paid order and every "Ask us" question. An order's email has the name, town, items and total; the address and phone number stay in Admin. The emails are sent through the farm's own Gmail account, so no other company sees them.
+The farm gets an email for every paid order, every "Ask us" question and every review a customer sends. An order's email has the name, town, items and total; the address and phone number stay in Admin. The emails are sent through the farm's own Gmail account, so no other company sees them.
 
 To switch it on (once):
 1. Sign in to the farm's Google account (saakavnaturalfarm@gmail.com), turn on **2-Step Verification**, then make an app password at https://myaccount.google.com/apppasswords.

@@ -8,6 +8,7 @@ import { eachBlock } from '../public/js/blocks.js';
 import { BY_BUS, BY_TRAIN, PICK_UP } from './visit-notes.js';
 
 const ACCOUNT = '<li><strong>If you create an account:</strong>';
+const QUESTION = '<li><strong>When you ask us a question:</strong> your name, your mobile number or email address, and what you wrote.</li>';
 const FIXES = [
   { // the farm can fetch people from these three places; local taxis are hard to find
     key: 'fix_visit_pickup', slug: 'contact', note: 'the pick-up places',
@@ -20,9 +21,13 @@ const FIXES = [
   { // "Ask us" is now a form on the site, and the farm gets emails about orders
     key: 'fix_privacy_questions', slug: 'privacy', note: 'questions and emails',
     swaps: [
-      [ACCOUNT, `<li><strong>When you ask us a question:</strong> your name, your mobile number or email address, and what you wrote.</li>\n${ACCOUNT}`],
+      [ACCOUNT, `${QUESTION}\n${ACCOUNT}`],
       ['<li>The companies that host this website and its database, who store the information for us securely.</li>', '<li>The companies that host this website, its database and our email, who store the information for us securely.</li>'],
     ],
+  },
+  { // customers can send a review from the site
+    key: 'fix_privacy_reviews', slug: 'privacy', note: 'reviews',
+    swaps: [[QUESTION, `${QUESTION}\n<li><strong>When you send us a review:</strong> your name and what you wrote. We may show both on this website. Write to us if you want yours taken off.</li>`]],
   },
 ];
 

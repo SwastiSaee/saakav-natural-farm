@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+<section class="narrow">
+  <h1>Write a review</h1>
+  <p>Have you bought something from us, or visited the farm? Tell us how it was.</p>
+  <form method="post" action="/review" class="card form" novalidate>
+    <% if (errors.form) { %><div class="flash flash-error" role="alert"><%= errors.form %></div><% } %>
+    <div class="field <%= errors.quote ? 'has-error' : '' %>">
+      <label for="r-quote">Your review</label>
+      <textarea id="r-quote" name="quote" rows="5" maxlength="800" required><%= form.quote || '' %></textarea>
+      <% if (errors.quote) { %><div class="error-text"><%= errors.quote %></div><% } %>
+    </div>
+    <div class="field <%= errors.name ? 'has-error' : '' %>">
+      <label for="r-name">Your name</label>
+      <input id="r-name" name="name" maxlength="80" autocomplete="name" value="<%= form.name || '' %>" required>
+      <div class="hint">Your first name is enough.</div>
+      <% if (errors.name) { %><div class="error-text"><%= errors.name %></div><% } %>
+    </div>
+    <div class="field">
+      <label for="r-about">Where you are from, or what you bought <span class="muted">(optional)</span></label>
+      <input id="r-about" name="about" maxlength="120" value="<%= form.about || '' %>">
+    </div>
+    <div class="ask-trap" aria-hidden="true"><label for="r-empty">Leave this empty</label><input id="r-empty" name="leave_empty" tabindex="-1" autocomplete="off"></div>
+    <button class="btn btn-primary btn-wide">Send</button>
+    <p class="muted small-text agree-note">We read each review first. We may show your words and your name on this website. See our <a href="/privacy">privacy</a> page.</p>
+  </form>
+</section>
+<%- include('partials/foot') %>

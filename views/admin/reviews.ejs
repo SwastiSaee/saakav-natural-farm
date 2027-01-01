@@ -1,24 +1,45 @@
 <%- include('../partials/head') %>
-<h1>Reviews</h1>
-<p class="muted">What customers have said about the farm. These show as quotes on the home page and the shop, the newest first. Use the customer's own words, and ask them before you show their name.</p>
+<div class="page-head">
+  <h1>Reviews</h1>
+  <a class="btn btn-primary" href="#add">Add a review yourself</a>
+</div>
+<p class="muted">What customers have said about the farm. These show as quotes on the home page and the shop, the newest first.</p>
+<p>Customers can write one here: <a href="/review" target="_blank"><%= full('/review').replace('https://', '') %></a>. You can send them this link. Nothing they write is shown until you say so.</p>
 <% const fields = (v, id) => { %>
   <div class="field"><label for="quote<%= id %>">What they said</label><textarea id="quote<%= id %>" name="quote" rows="3" maxlength="800" required><%= v.quote || '' %></textarea></div>
   <div class="row-2">
     <div class="field"><label for="name<%= id %>">Name</label><input id="name<%= id %>" name="name" maxlength="80" value="<%= v.name || '' %>" placeholder="e.g. Asha, or A customer from Pune" required></div>
     <div class="field"><label for="about<%= id %>">About them <span class="muted">(optional)</span></label><input id="about<%= id %>" name="about" maxlength="120" value="<%= v.about || '' %>" placeholder="e.g. bought moringa powder"></div>
   </div>
-  <label class="check"><input type="checkbox" name="shown" value="1" <%= v.shown ? 'checked' : '' %>> Show on the site</label>
 <% } %>
-<form method="post" action="/admin/reviews" class="card form narrow-form">
-  <h2>Add a review</h2>
+<% const show = (v) => { %><label class="check"><input type="checkbox" name="shown" value="1" <%= v.shown ? 'checked' : '' %>> Show on the site</label><% } %>
+<% const remove = (v) => { %><form method="post" action="/admin/reviews/<%= v.id %>/delete" onsubmit="return confirm('Delete this review? This cannot be undone.')"><button class="linklike">Delete</button></form><% } %>
+<% const waiting = reviews.filter(v => v.waiting), decided = reviews.filter(v => !v.waiting); %>
+
+<% if (waiting.length) { %>
+<h2>To approve</h2>
+<% waiting.forEach(v => { %>
+<article class="card form narrow-form review-edit review-new" id="v<%= v.id %>">
+  <p class="small-text muted">Sent <%= istDisplay(v.created_at) %></p>
+  <form method="post" action="/admin/reviews/<%= v.id %>"><% fields(v, v.id) %><div class="question-actions"><button class="btn btn-primary" name="shown" value="1">Show on the site</button><button class="btn">Keep it, but don't show it</button></div></form>
+  <% remove(v) %>
+</article>
+<% }) %>
+<% } %>
+
+<form method="post" action="/admin/reviews" class="card form narrow-form" id="add">
+  <h2>Add a review yourself</h2>
+  <p class="muted small-text">For example from a WhatsApp message. Use the customer's own words, and ask them before you show their name.</p>
   <% if (error) { %><div class="flash flash-error" role="alert"><%= error %></div><% } %>
   <% fields(typed, '') %>
+  <% show(typed) %>
   <button class="btn btn-primary">Add review</button>
 </form>
-<% reviews.forEach(v => { %>
+<% if (decided.length) { %><h2>Reviews so far</h2><% } %>
+<% decided.forEach(v => { %>
 <article class="card form narrow-form review-edit" id="v<%= v.id %>">
-  <form method="post" action="/admin/reviews/<%= v.id %>"><% fields(v, v.id) %><button class="btn">Save</button></form>
-  <form method="post" action="/admin/reviews/<%= v.id %>/delete" onsubmit="return confirm('Delete this review? This cannot be undone.')"><button class="linklike">Delete</button></form>
+  <form method="post" action="/admin/reviews/<%= v.id %>"><% fields(v, v.id) %><% show(v) %><button class="btn">Save</button></form>
+  <% remove(v) %>
 </article>
 <% }) %>
 <%- include('../partials/foot') %>

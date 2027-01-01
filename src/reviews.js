@@ -1,15 +1,29 @@
-// What customers have said about the farm. The farm types these in Farm admin → Reviews, and the
-// "Customer reviews" block shows them as quotes. They are about the farm, not about one product.
+// What customers have said about the farm, shown as quotes by the "Customer reviews" block. They are about
+// the farm, not about one product. The farm types them in Farm admin → Reviews, or customers send them
+// from /review. Those wait (waiting = 1, shown = 0) until the farm has decided.
 import { all, one, run, tx, nowSql, usingPostgres } from './dbclient.js';
 import { setSetting } from './db.js';
 import { ensurePages } from './pages.js';
 import { trimmed } from './util.js';
 import { hasType, makeBlock, makeCol, makeRow, makeSection } from '../public/js/blocks.js';
 
-/** The newest first. */
+const MAX_AN_HOUR = 20; // more than that is a machine, not customers
+
+/** The ones to decide on first, then the newest. */
 export async function listReviews({ shown = false } = {}) {
   await ensurePages();
-  return all(`SELECT * FROM reviews ${shown ? 'WHERE shown = 1 ' : ''}ORDER BY id DESC LIMIT 200`);
+  return all(`SELECT * FROM reviews ${shown ? 'WHERE shown = 1 AND waiting = 0 ' : ''}ORDER BY waiting DESC, id DESC LIMIT 200`);
+}
+export async function countWaitingReviews() {
+  await ensurePages();
+  return Number((await one('SELECT COUNT(*) AS n FROM reviews WHERE waiting = 1')).n);
+}
+/** From a customer. Returns its id, or null when far too many are coming in. */
+export async function sendReview(v) {
+  await ensurePages();
+  const { n } = await one('SELECT COUNT(*) AS n FROM reviews WHERE waiting = 1 AND created_at >= ?', nowSql(-60));
+  if (Number(n) >= MAX_AN_HOUR) return null;
+  return (await one('INSERT INTO reviews (quote, name, about, shown, waiting, created_at) VALUES (?, ?, ?, 0, 1, ?) RETURNING id', v.quote, v.name, v.about || null, nowSql())).id;
 }
 
 /** The page draws the quotation marks itself, so any typed around the whole text are taken off. */
@@ -19,7 +33,7 @@ export function readReview(body) {
   return { v, error: !v.quote ? 'Please write what the customer said.' : !v.name ? 'Please add a name, or something like "A customer from Pune".' : null };
 }
 export const addReview = (v) => run('INSERT INTO reviews (quote, name, about, shown, created_at) VALUES (?, ?, ?, ?, ?)', v.quote, v.name, v.about || null, v.shown, nowSql());
-export const updateReview = (id, v) => run('UPDATE reviews SET quote = ?, name = ?, about = ?, shown = ? WHERE id = ?', v.quote, v.name, v.about || null, v.shown, id);
+export const updateReview = (id, v) => run('UPDATE reviews SET quote = ?, name = ?, about = ?, shown = ?, waiting = 0 WHERE id = ?', v.quote, v.name, v.about || null, v.shown, id);
 export const deleteReview = (id) => run('DELETE FROM reviews WHERE id = ?', id);
 
 /**

@@ -1,8 +1,8 @@
-// Emails to the farm: a paid order, or a question sent with "Ask us".
+// Emails to the farm: a paid order, a question sent with "Ask us", or a review to decide on.
 //
 // They go out through the farm's own Gmail account, so customers' details stay with the farm. Needs that
 // account's app password in GMAIL_APP_PASSWORD (README, "Emails to the farm"); without it nothing is sent,
-// and orders and questions are still in Farm admin. An email that fails is tried again by the timed job
+// and everything is still in Farm admin. An email that fails is tried again by the timed job
 // (netlify/functions/keep-awake.mjs) for a day. It never gets in the way of the customer's order.
 import nodemailer from 'nodemailer';
 import { all, one, run, nowSql } from './dbclient.js';
@@ -86,9 +86,21 @@ async function questionEmail(id) {
   };
 }
 
+async function reviewEmail(id) {
+  const v = await one('SELECT * FROM reviews WHERE id = ?', id);
+  return {
+    subject: `New review from ${v.name}`,
+    text: [
+      `${v.name}${v.about ? ` (${v.about})` : ''} wrote:`, '', v.quote, '',
+      `It is not on the site yet. To show it, or not, open Farm admin: ${SITE}/admin/reviews`,
+    ].join('\n'),
+  };
+}
+
 /** After a payment. Does nothing for an order that is not paid, or that the farm has been told about. */
 export const tellFarmAboutOrder = async (order) => (['paid', 'refund_due'].includes(order?.status) ? sendOnce('orders', order.id, orderEmail) : false);
 export const tellFarmAboutQuestion = (id) => sendOnce('questions', id, questionEmail);
+export const tellFarmAboutReview = (id) => sendOnce('reviews', id, reviewEmail);
 
 /** Tries again with emails from the last day that did not go out. Returns how many went. */
 export async function sendWaiting() {
@@ -97,7 +109,8 @@ export async function sendWaiting() {
   const since = nowSql(-24 * 60);
   const orders = await all("SELECT id FROM orders WHERE notified_at IS NULL AND paid_at >= ? AND status IN ('paid', 'refund_due') ORDER BY id LIMIT 5", since);
   const questions = await all('SELECT id FROM questions WHERE notified_at IS NULL AND created_at >= ? ORDER BY id LIMIT 5', since);
-  const waiting = [...orders.map((o) => ['orders', o.id, orderEmail]), ...questions.map((q) => ['questions', q.id, questionEmail])];
+  const reviews = await all('SELECT id FROM reviews WHERE waiting = 1 AND notified_at IS NULL AND created_at >= ? ORDER BY id LIMIT 5', since);
+  const waiting = [...orders.map((o) => ['orders', o.id, orderEmail]), ...questions.map((q) => ['questions', q.id, questionEmail]), ...reviews.map((v) => ['reviews', v.id, reviewEmail])];
   const stopAt = Date.now() + 12_000; // the timed job may run for 30 seconds at most; the rest go next time
   let n = 0;
   for (const w of waiting) if (Date.now() < stopAt && await sendOnce(...w)) n++;
@@ -108,7 +121,7 @@ export async function sendWaiting() {
 export async function sendTest() {
   if (!mailReady) return 'Emails are not switched on yet.';
   try {
-    await send({ subject: 'Test email from the website', text: `It works. New orders and questions will come to this address.\n\n${SITE}/admin` });
+    await send({ subject: 'Test email from the website', text: `It works. New orders, questions and reviews will come to this address.\n\n${SITE}/admin` });
     return null;
   } catch (err) {
     console.error(`Test email was not sent: ${err.code || err.message}`);

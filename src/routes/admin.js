@@ -22,7 +22,7 @@ import { stateOf } from '../pincodes.js';
 import { listQuestions, countOpenQuestions, setAnswered, deleteQuestion } from '../questions.js';
 import { googleCode } from '../search.js';
 import { readProduct, asTyped } from '../product-edit.js';
-import { listReviews, readReview, addReview, updateReview, deleteReview } from '../reviews.js';
+import { listReviews, countWaitingReviews, readReview, addReview, updateReview, deleteReview } from '../reviews.js';
 import { mailReady, notifyTo, sendTest } from '../notify.js';
 
 const r = Router();
@@ -86,6 +86,7 @@ r.get('/', async (req, res) => {
     title: 'Overview',
     counts: await dashboardCounts(),
     openQuestions: await countOpenQuestions(),
+    waitingReviews: await countWaitingReviews(),
     lowStock: products.filter((p) => p.stock <= 5).sort((a, b) => a.stock - b.stock),
     recent: (await findOrders({ status: 'all', limit: 8 })).filter((o) => o.status !== 'awaiting_payment' && o.status !== 'expired'),
     monthTotal: monthOrders.reduce((s, o) => s + o.total_paise, 0),
@@ -278,7 +279,7 @@ r.post('/reviews', async (req, res) => {
 r.post('/reviews/:id', async (req, res) => {
   const { v, error } = readReview(req.body);
   if (error) req.flash('error', `Not saved. ${error}`);
-  else { await updateReview(Number(req.params.id), v); req.flash('ok', 'Review saved.'); }
+  else { await updateReview(Number(req.params.id), v); req.flash('ok', v.shown ? 'Saved. It is on the site.' : 'Saved. It is not shown on the site.'); }
   res.redirect('/admin/reviews');
 });
 r.post('/reviews/:id/delete', async (req, res) => {
