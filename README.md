@@ -91,6 +91,7 @@ This adds another admin or changes a password.
 | `src/delivery.js` | What delivery costs: flat, or by weight and zone |
 | `src/food-notes.js` | The first nutrition and recipe texts, filled in once, with their sources |
 | `src/seed-packets.js` | The January 2027 seed packets, their sowing notes and corrected names, put in once; packets asked for later go in `LATER` |
+| `src/visit-notes.js` | Directions, a map and places nearby on the Visit & contact page, put in once |
 | `src/pincodes.js` | Which state each pincode is in (from GeoNames, CC BY 4.0) |
 | `src/payments.js` | Razorpay order creation and signature checks |
 | `src/content/journal.js` | Journal posts |

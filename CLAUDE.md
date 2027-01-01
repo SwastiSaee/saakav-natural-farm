@@ -23,7 +23,7 @@ Products, prices, stock, orders, page text and photos, journal entries and setti
 - Do not change or delete live orders, customers or other live data unless asked for exactly that.
 - The code runs on SQLite (this computer) and Postgres (online). A database change must work on both, run by itself when the new code starts, be safe to run twice, and keep what the family has written. `src/old-site-photos.js` is an example.
 - Customers can always order without signing in. Everything for running the farm stays behind the admin login.
-- Look: simple, natural and calm, like the rest of the site. Write the name as "Sākav". Do not name the farm's town or district in public.
+- Look: simple, natural and calm, like the rest of the site. Write the name as "Sākav". Do not name the farm's town or district in public, except in the directions on the Visit & contact page (the farm asked for those).
 - Use plain words with the user and the family.
 
 ## Testing

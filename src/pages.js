@@ -9,6 +9,7 @@ import { firstPages } from './content/pages.js';
 import { addOldSitePhotos } from './old-site-photos.js';
 import { addFoodNotes } from './food-notes.js';
 import { addSeedPackets } from './seed-packets.js';
+import { addVisitNotes } from './visit-notes.js';
 import { TYPES, SECTION, ROW_VA, newId, makeBlock, makeCol, makeRow, makeSection, eachBlock, spotsOf } from '../public/js/blocks.js';
 
 export class PageError extends Error {
@@ -92,6 +93,7 @@ async function prepare() {
   await addOldSitePhotos(cleanDoc);
   await addFoodNotes();
   await addSeedPackets();
+  await addVisitNotes(cleanDoc);
 }
 
 async function makeFirstPages() {
