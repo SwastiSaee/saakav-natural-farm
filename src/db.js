@@ -9,6 +9,7 @@ export const CATEGORIES = [
     key: 'seeds', label: 'Seeds', short: 'Seeds',
     blurb: 'Reliable seeds from our own crops, grown, saved and stored on the farm without any chemicals.',
     bulk: 'They are all meant for home growing and gardening. If you want to buy in bulk, please contact us separately at',
+    parcelLine: true, // say how many packets go for one delivery charge
     groups: [
       { key: 'pulses', label: 'Pulses and peas' },
       { key: 'climbers', label: 'Climbing beans' },

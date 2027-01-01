@@ -4,6 +4,7 @@ import { Router } from 'express';
 import { listShopProducts, CATEGORIES, categoryKeys, inGroups } from '../db.js';
 import { listPosts } from '../site.js';
 import { expireStaleOrders } from '../orders.js';
+import { fitInOneParcel } from '../delivery.js';
 import { getPageBySlug, getPageByKind, getVersion, redirectFor, siteFrame, lookOf, lookCss } from '../pages.js';
 import { renderDoc, hasType, textOf, eachBlock } from '../../public/js/blocks.js';
 
@@ -32,7 +33,7 @@ export async function blockContext(req, res, doc, { edit = false } = {}) {
     const groups = (cat ? CATEGORIES.filter((c) => c.key === cat) : present)
       .map((c) => ({ ...c, products: all.filter((p) => p.category === c.key) }))
       .filter((g) => g.products.length)
-      .map((g) => ({ ...g, parts: inGroups(g, g.products) }));
+      .map((g) => ({ ...g, parts: inGroups(g, g.products), fit: g.parcelLine ? fitInOneParcel(g.products, req.settings) : 0 }));
     ctx.slots = { shop: await renderView(res, 'partials/shop-list', { groups, present, cat, here: edit ? '/shop' : req.originalUrl }) };
   }
   return ctx;
