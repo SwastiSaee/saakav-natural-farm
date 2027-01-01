@@ -145,7 +145,7 @@ Vercel's free plan does not allow commercial use, so the plan is **Netlify** (it
 ### Netlify
 - `netlify.toml` serves `public/` directly and sends every other request to `netlify/functions/app.mjs`, which runs the Express app. Product photos go to **Netlify Blobs** and are served from `/photos/...`.
 - Environment variables: the database connection (`DATABASE_URL`, or `SUPABASE_DATABASE_URL` as Netlify's Supabase extension names it), `SESSION_SECRET` (long random), `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, and `GMAIL_APP_PASSWORD` for the emails to the farm. Before Razorpay is ready, `ALLOW_PRACTICE_PAYMENTS=1` runs a trial copy with a banner on every page.
-- Free plan: 300 credits a month. A production deploy costs 15, 10,000 page/file requests cost 2, 1 GB of traffic costs 20. If credits run out the site stops until next month, so deploy in batches rather than after every small change.
+- The account is older than Netlify's monthly credits, so publishing often is fine.
 - Requests are limited to 6 MB, so photos are made smaller in the browser before they are sent (4 MB at most).
 - `netlify/functions/keep-awake.mjs` runs every 6 hours: it touches the database so a free Supabase project is never paused for being idle, releases unpaid stock holds even when nobody visits, and tries again with emails that did not go out. Netlify only runs it on the published site.
 
