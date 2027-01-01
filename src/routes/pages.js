@@ -1,7 +1,7 @@
 // Shows the website's own pages (home, about, any page the farm adds) to visitors.
 // Admins can also look at a draft (?preview) or an earlier version (?version=ID).
 import { Router } from 'express';
-import { listShopProducts, CATEGORIES, categoryKeys } from '../db.js';
+import { listShopProducts, CATEGORIES, categoryKeys, inGroups } from '../db.js';
 import { listPosts } from '../site.js';
 import { expireStaleOrders } from '../orders.js';
 import { getPageBySlug, getPageByKind, getVersion, redirectFor, siteFrame, lookOf, lookCss } from '../pages.js';
@@ -31,7 +31,8 @@ export async function blockContext(req, res, doc, { edit = false } = {}) {
     const present = CATEGORIES.filter((c) => all.some((p) => p.category === c.key));
     const groups = (cat ? CATEGORIES.filter((c) => c.key === cat) : present)
       .map((c) => ({ ...c, products: all.filter((p) => p.category === c.key) }))
-      .filter((g) => g.products.length);
+      .filter((g) => g.products.length)
+      .map((g) => ({ ...g, parts: inGroups(g, g.products) }));
     ctx.slots = { shop: await renderView(res, 'partials/shop-list', { groups, present, cat, here: edit ? '/shop' : req.originalUrl }) };
   }
   return ctx;

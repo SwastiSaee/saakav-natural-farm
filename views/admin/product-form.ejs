@@ -17,7 +17,8 @@
     <div class="field">
       <label for="category">Section</label>
       <select id="category" name="category">
-        <% CATEGORIES.forEach(c => { %><option value="<%= c.key %>" <%= (product.category || 'processed') === c.key ? 'selected' : '' %>><%= c.short %></option><% }) %>
+        <% const inSection = (product.category || 'processed') + (product.subgroup ? '/' + product.subgroup : ''); %>
+        <% CATEGORIES.forEach(c => { (c.groups || []).forEach(g => { %><option value="<%= c.key %>/<%= g.key %>" <%= inSection === c.key + '/' + g.key ? 'selected' : '' %>><%= c.short %>: <%= g.label %></option><% }) %><option value="<%= c.key %>" <%= inSection === c.key ? 'selected' : '' %>><%= c.short %><%= c.groups ? ': Other' : '' %></option><% }) %>
       </select>
     </div>
     <div class="field">

@@ -24,6 +24,10 @@ const SWEET_POTATO = '10.3390/molecules29235771';
 const TYPICAL = 'These are typical figures for this kind of food, not a test of our own batches.';
 const SPOON = `${TYPICAL} A teaspoon is only about 2 to 3 g.`;
 
+/** The chutney's ingredients were not known at first; seed-packets.js swaps the sentence once. */
+export const CHUTNEY_NOTE_OLD = 'Our chutney has other ingredients too, and we have not tested it.';
+export const CHUTNEY_NOTE = 'Our chutney also has sesame, garlic, red chili, salt and jeera, and we have not tested it.';
+
 const note = (facts, recipes, about, source, per = 'In 100 g') => [
   `${per}:`, ...facts.map((f) => `- ${f}`), '',
   'Recipe ideas:', ...recipes.map((r) => `- ${r}`), '',
@@ -60,7 +64,7 @@ export const FOOD_NOTES = {
     ['With bhakri: mix with a little oil and eat with raw onion.',
       'On hot rice: add a spoonful with ghee.',
       'Stuffed brinjal: use it in the filling with onion and coriander.'],
-    'These are typical figures for the seeds alone, from two Indian varieties. Our chutney has other ingredients too, and we have not tested it.',
+    `These are typical figures for the seeds alone, from two Indian varieties. ${CHUTNEY_NOTE}`,
     study('a 2018 study of roselle seeds in Molecules', '10.3390/molecules23020385'), 'In 100 g of roselle seeds'),
   'Turmeric (Haldi)': note(
     ['Energy: 281 kcal', 'Protein: 7.7 g', 'Carbohydrate: 49.2 g', 'Fibre: 21.4 g', 'Fat: 5.0 g', 'Iron: 46 mg', 'Potassium: 2,374 mg'],
@@ -104,6 +108,13 @@ export const FOOD_NOTES = {
       'Kheer: cook in milk with sugar and cardamom.',
       'Pancakes or rotis: mix 1 part with 3 parts wheat flour.'],
     TYPICAL, study('a 2024 study of sweet potato flours in Molecules, purple variety, hot-air dried', SWEET_POTATO)),
+  'Dried Shenni': note(
+    ['Carbohydrate: 46.4 g', 'Protein: 16.8 g', 'Crude fibre: 10.2 g', 'Fat: 5.0 g', 'Potassium: 664 mg', 'Calcium: 602 mg', 'Magnesium: 596 mg'],
+    ['Fried shenni: fry the slices in a little oil until crisp, then add salt and red chili. Good beside dal and rice.',
+      'Chutney: soak, then grind with garlic, red chili, jeera and salt.',
+      'Dal or sabzi: add a few slices for a tangy taste.'],
+    `${TYPICAL} They are for sun-dried wild melon. Wild melons can sometimes be bitter: if a slice tastes very bitter, do not eat it.`,
+    study('a 2025 study of wild melon in the Journal of Food Science', '10.1111/1750-3841.70229')),
   'Cassava Flour': note(
     ['Energy: 357 kcal', 'Carbohydrate: 87.3 g', 'Fibre: 4.8 g', 'Protein: 0.9 g', 'Fat: 0.5 g', 'Potassium: 198 mg', 'Calcium: 75 mg'],
     ['Flatbread: knead with hot water, salt and a little oil, then cook well on a tawa.',

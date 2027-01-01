@@ -5,10 +5,30 @@ import { one, all, run, tx, nowSql } from './dbclient.js';
 export const CATEGORIES = [
   { key: 'processed', label: 'From the farm kitchen', short: 'Processed', blurb: 'Dried, powdered and milled on the farm in small batches.' },
   { key: 'seasonal', label: 'Seasonal produce', short: 'Seasonal', blurb: 'Fresh from the fields when it is ready.' },
-  { key: 'seeds', label: 'Seeds', short: 'Seeds', blurb: 'Seeds saved from our own crops.' },
+  {
+    key: 'seeds', label: 'Seeds', short: 'Seeds',
+    blurb: 'Reliable seeds from our own crops, grown, saved and stored on the farm without any chemicals.',
+    bulk: 'They are all meant for home growing and gardening. If you want to buy in bulk, please contact us separately at',
+    groups: [
+      { key: 'pulses', label: 'Pulses and peas' },
+      { key: 'climbers', label: 'Climbing beans' },
+      { key: 'vegetables', label: 'Vegetables' },
+      { key: 'greens', label: 'Leafy greens' },
+      { key: 'grains', label: 'Grains and oilseeds' },
+      { key: 'flowers', label: 'Flowers and herbs' },
+    ],
+  },
   { key: 'crochet', label: 'Crochet', short: 'Crochet', blurb: 'Woven with love by Pallavi and Swasti. Most pieces are one of a kind.' },
 ];
 export const categoryKeys = CATEGORIES.map((c) => c.key);
+/** A section's products in its groups, in order; whatever has no group comes last. */
+export function inGroups(category, products) {
+  if (!category.groups) return [{ products }];
+  const known = new Set(category.groups.map((g) => g.key));
+  return [...category.groups.map((g) => ({ ...g, products: products.filter((p) => p.subgroup === g.key) })),
+    { key: 'other', label: `Other ${category.label.toLowerCase()}`, products: products.filter((p) => !known.has(p.subgroup)) }]
+    .filter((g) => g.products.length);
+}
 
 // ---------- settings ----------
 const SETTING_DEFAULTS = {
@@ -50,10 +70,10 @@ export const getProductsByIds = async (ids) =>
 export function createProduct(p) {
   return tx(async () => {
     const { id } = await one(
-      `INSERT INTO products (name, name_local, description, unit, price_paise, stock, active, image, sort, category, enquire_only, weight_g, details)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+      `INSERT INTO products (name, name_local, description, unit, price_paise, stock, active, image, sort, category, enquire_only, weight_g, details, subgroup)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
       p.name, p.name_local || null, p.description || '', p.unit, p.price_paise || 0, p.stock || 0,
-      p.active ? 1 : 0, p.image || null, p.sort || 0, p.category || 'processed', p.enquire_only ? 1 : 0, p.weight_g || null, p.details || null
+      p.active ? 1 : 0, p.image || null, p.sort || 0, p.category || 'processed', p.enquire_only ? 1 : 0, p.weight_g || null, p.details || null, p.subgroup || null
     );
     if (p.stock) await run('INSERT INTO stock_log (product_id, change, stock_after, reason, created_at) VALUES (?, ?, ?, ?, ?)', id, p.stock, p.stock, 'manual', nowSql());
     return id;
@@ -63,9 +83,9 @@ export function createProduct(p) {
 export async function updateProduct(id, p) {
   await run(
     `UPDATE products SET name = ?, name_local = ?, description = ?, unit = ?, price_paise = ?, active = ?,
-       image = COALESCE(?, image), sort = ?, category = ?, enquire_only = ?, weight_g = ?, details = ?, updated_at = ? WHERE id = ?`,
+       image = COALESCE(?, image), sort = ?, category = ?, enquire_only = ?, weight_g = ?, details = ?, subgroup = ?, updated_at = ? WHERE id = ?`,
     p.name, p.name_local || null, p.description || '', p.unit, p.price_paise || 0, p.active ? 1 : 0,
-    p.image || null, p.sort || 0, p.category || 'processed', p.enquire_only ? 1 : 0, p.weight_g || null, p.details || null, nowSql(), id
+    p.image || null, p.sort || 0, p.category || 'processed', p.enquire_only ? 1 : 0, p.weight_g || null, p.details || null, p.subgroup || null, nowSql(), id
   );
 }
 

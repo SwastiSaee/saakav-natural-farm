@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS products (
   enquire_only  INTEGER NOT NULL DEFAULT 0,
   weight_g      INTEGER,
   details       TEXT,
+  subgroup      TEXT,
   sort          INTEGER NOT NULL DEFAULT 0,
   created_at    TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
@@ -150,6 +151,7 @@ export const ADDED_COLUMNS = [
   ['products', 'enquire_only', 'INTEGER NOT NULL DEFAULT 0'],
   ['products', 'weight_g', 'INTEGER'],
   ['products', 'details', 'TEXT'],
+  ['products', 'subgroup', 'TEXT'],
   ['orders', 'weight_g', 'INTEGER'],
   ['orders', 'delivery_zone', 'TEXT'],
 ];
@@ -172,6 +174,7 @@ CREATE TABLE IF NOT EXISTS products (
   enquire_only  INTEGER NOT NULL DEFAULT 0,
   weight_g      INTEGER,
   details       TEXT,
+  subgroup      TEXT,
   sort          INTEGER NOT NULL DEFAULT 0,
   created_at    TEXT NOT NULL DEFAULT ${NOW},
   updated_at    TEXT NOT NULL DEFAULT ${NOW}
