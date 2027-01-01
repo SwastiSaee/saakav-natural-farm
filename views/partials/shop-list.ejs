@@ -19,6 +19,7 @@
     <h2><%= g.label %></h2>
     <p class="muted"><%= g.blurb %></p>
     <% if (g.bulk) { %><p class="muted group-bulk"><%= g.bulk %> <a href="mailto:<%= contactEmail %>?subject=<%= encodeURIComponent('Enquiry: ' + g.label + ' in bulk') %>"><%= contactEmail %></a>.</p><% } %>
+    <% if (g.fit) { %><p class="muted group-bulk">Up to <%= g.fit %> packets can go in one parcel for the same delivery charge.</p><% } %>
   </div>
   <% if (g.parts.length > 1) { %>
   <nav class="group-links" aria-label="<%= g.label %>">

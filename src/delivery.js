@@ -80,6 +80,15 @@ export function postage(grams, zone, { rates, gst }) {
   return Math.ceil(Number((rupees * (100 + gst) / 100).toFixed(4))) * 100;
 }
 
+/** How many of these, in any mix, still go at the lowest charge for one parcel. 0 = not worth saying. */
+export function fitInOneParcel(products, settings) {
+  const d = deliverySettings(settings);
+  const sold = products.filter((p) => !p.enquire_only);
+  if (!d.byWeight || !sold.length) return 0;
+  const n = Math.floor((SLABS[0] - d.packing) / Math.max(...sold.map((p) => productGrams(p) || UNKNOWN_GRAMS)));
+  return n > 1 ? n : 0;
+}
+
 // Settings and the product form make sure every product sold online has a weight. Should one
 // slip through, it counts as this much, so that it is never sent for nothing.
 const UNKNOWN_GRAMS = 500;
