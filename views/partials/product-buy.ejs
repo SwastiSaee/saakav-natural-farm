@@ -1,0 +1,17 @@
+<% if (p.enquire_only) { %>
+            <div class="price on-request">Price on request</div>
+            <a class="btn" href="/ask/<%= p.id %>" aria-label="Ask us about <%= p.name %>">Ask us</a>
+          <% } else { %>
+            <div class="price"><%= rupees(p.price_paise) %> <span class="unit">/ <%= p.unit %></span></div>
+            <% if (p.stock <= 0) { %>
+              <button class="btn" disabled>Out of stock</button>
+            <% } else { %>
+              <form method="post" action="/cart/add" class="add-form">
+                <input type="hidden" name="product_id" value="<%= p.id %>">
+                <input type="hidden" name="back" value="<%= here %>">
+                <label class="sr-only" for="q<%= p.id %>">Quantity of <%= p.name %></label>
+                <input id="q<%= p.id %>" class="qty" type="number" name="qty" value="1" min="1" max="<%= Math.min(p.stock, 50) %>" inputmode="numeric">
+                <button class="btn btn-primary">Add</button>
+              </form>
+            <% } %>
+          <% } %>

@@ -4,8 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <% const siteName = locals.look ? [look.name, look.sub].filter(Boolean).join(' ') : 'Sākav Natural Farm'; %>
-  <title><%= title ? title + ' · ' : '' %><%= siteName %></title>
+  <% const fullTitle = title ? title + ' · ' + siteName : siteName + (locals.tagline ? ': ' + tagline : ''); %>
+  <title><%= fullTitle %></title>
   <meta name="description" content="<%= locals.description || 'Sākav is a family-run natural farm. A bridge that connects people to the soil, the city to the village, and souls to each other.' %>">
+  <% if (locals.canonical) { %>
+  <link rel="canonical" href="<%= full(canonical) %>">
+  <meta property="og:site_name" content="<%= siteName %>">
+  <meta property="og:title" content="<%= title || fullTitle %>">
+  <% if (locals.description) { %><meta property="og:description" content="<%= description %>"><% } %>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="<%= full(canonical) %>">
+  <% if (locals.photo) { %><meta property="og:image" content="<%= full(photo) %>"><% } %>
+  <% } %>
+  <% if (locals.googleCode) { %><meta name="google-site-verification" content="<%= googleCode %>"><% } %>
+  <% if (locals.data) { %><script type="application/ld+json"><%- dataScript(data) %></script><% } %>
   <script>document.documentElement.classList.add('js')</script>
   <link rel="stylesheet" href="/style.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -54,7 +66,7 @@
   </header>
 <% } %>
 <main class="<%= locals.fullBleed ? 'main main-bleed' : 'wrap main' %>">
-<% if (flash && !locals.layoutAdmin && path === '/shop') { %>
+<% if (flash && !locals.layoutAdmin && /^\/shop(\/|$)/.test(path)) { %>
   <div class="toast flash-<%= flash.type %>" role="status">
     <span><%= flash.text %></span>
     <% if (cartCount) { %><a href="/cart" class="btn btn-small btn-primary">View basket (<%= cartCount %>)</a><% } %>

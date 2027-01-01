@@ -1,0 +1,17 @@
+<%- include('partials/head') %>
+<nav class="crumbs small-text" aria-label="Where you are"><a href="/shop">Shop</a><% if (category) { %> › <a href="/shop?c=<%= category.key %>"><%= category.label %></a><% } %></nav>
+<article class="product-page<%= p.image ? '' : ' no-photo' %>" id="p<%= p.id %>">
+  <% if (p.image) { %><img class="product-page-photo" src="<%= p.image %>" alt="<%= p.name %>"><% } %>
+  <div>
+    <h1><%= p.name %></h1>
+    <% if (p.name_local) { %><p class="product-page-local" lang="mr"><%= p.name_local %></p><% } %>
+    <% if (p.description) { %><p class="product-page-desc"><%= p.description %></p><% } %>
+    <% if (category) { %><p class="muted"><%= category.blurb %></p><% } %>
+    <div class="product-foot">
+      <%- include('partials/product-buy', { p }) %>
+    </div>
+    <% if (!p.enquire_only) { %><p class="small-text muted">We deliver within India. See <a href="/shipping">shipping &amp; delivery</a>.</p><% } %>
+    <% if (p.details) { %><div class="notes"><%- notesHtml(p.details) %></div><% } %>
+  </div>
+</article>
+<%- include('partials/foot') %>

@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import { getCustomer, getSettings, getAdminById, adminSessionKey } from './db.js';
 import { paymentMode, isTestKey, practiceOnline } from './payments.js';
 import { rupees, istDisplay, notesHtml, STATUS_LABELS, CUSTOMER_STATUS } from './util.js';
+import { productPath, full, dataScript } from './search.js';
 import shop from './routes/shop.js';
 import account from './routes/account.js';
 import admin from './routes/admin.js';
@@ -75,7 +76,7 @@ app.use(async (req, res, next) => {
   }
 
   Object.assign(res.locals, {
-    rupees, istDisplay, notesHtml, STATUS_LABELS, CUSTOMER_STATUS,
+    rupees, istDisplay, notesHtml, productPath, full, dataScript, STATUS_LABELS, CUSTOMER_STATUS,
     path: req.path,
     customer: req.customer,
     isAdmin: !!s.adminId,
@@ -84,7 +85,7 @@ app.use(async (req, res, next) => {
     shopNotice: settings.shop_notice,
     contactEmail: settings.contact_email,
     fssaiNo: settings.fssai_no,
-    title: null, description: null,
+    title: null, description: null, googleCode: settings.google_code,
     // The page editor shows its preview in a frame; there the admin bar is left out.
     framed: req.get('sec-fetch-dest') === 'iframe',
     ...lookLocals(settings),
@@ -92,6 +93,8 @@ app.use(async (req, res, next) => {
   if (s.adminId && !req.path.startsWith('/admin')) res.set('X-Frame-Options', 'SAMEORIGIN');
   // The trial copy (pretend payments) should not turn up in search results.
   if (practiceOnline) res.set('X-Robots-Tag', 'noindex, nofollow');
+  // Nor should baskets, orders, accounts and the farm's own pages.
+  else if (/^\/(admin|account|cart|checkout|order|pay|ask)(\/|$)/.test(req.path)) res.set('X-Robots-Tag', 'noindex');
   next();
 });
 

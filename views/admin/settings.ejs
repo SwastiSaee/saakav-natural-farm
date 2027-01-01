@@ -74,6 +74,12 @@
     <input id="fssai" name="fssai" inputmode="numeric" maxlength="20" value="<%= s.fssai %>" placeholder="e.g. 21524000001234">
     <div class="hint">Once filled in, it shows at the bottom of every page and on the shop. Leave empty to hide it.</div>
   </div>
+  <h2>Google Search</h2>
+  <div class="field">
+    <label for="google">Tag from Google Search Console <span class="muted">(optional)</span></label>
+    <input id="google" name="google" maxlength="300" value="<%= s.google %>" autocapitalize="off" spellcheck="false" placeholder='&lt;meta name="google-site-verification" content="..."&gt;'>
+    <div class="hint">Shows Google that this site is yours. Choose "HTML tag" there and paste all of it here.</div>
+  </div>
   <h2>Shop message</h2>
   <div class="field">
     <label for="notice">Short message shown at the top of the shop <span class="muted">(optional)</span></label>

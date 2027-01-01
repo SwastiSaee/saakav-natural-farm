@@ -209,7 +209,7 @@ const DRAW = {
   products(b, ctx) {
     const list = chooseProducts(b, ctx.products);
     if (!list.length) return ctx.edit ? `${headRow(b, ctx, '/shop', 'Heading (optional)')}<div class="ed-blank">Nothing to show just now: products appear here when they are in stock.</div>` : '';
-    return `${headRow(b, ctx, b.cat ? `/shop?c=${encodeURIComponent(b.cat)}` : '/shop', 'Heading (optional)')}<ul class="products products-compact">${list.map((p) => `<li class="product${!p.enquire && p.stock <= 0 ? ' is-out' : ''}"><a href="/shop?c=${esc(p.category)}#p${+p.id}" class="product-link">
+    return `${headRow(b, ctx, b.cat ? `/shop?c=${encodeURIComponent(b.cat)}` : '/shop', 'Heading (optional)')}<ul class="products products-compact">${list.map((p) => `<li class="product${!p.enquire && p.stock <= 0 ? ' is-out' : ''}"><a href="${esc(p.url)}" class="product-link">
       <div class="product-photo">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : `<span class="photo-placeholder" aria-hidden="true">${esc(p.name.charAt(0))}</span>`}${!p.enquire && p.stock <= 0 ? '<span class="tag tag-out">Out of stock</span>' : ''}</div>
       <div class="product-body"><h3 class="product-name">${esc(p.name)}</h3><div class="price${p.enquire ? ' on-request' : ''}">${p.enquire ? 'Price on request' : `${rupees(p.price)} <span class="unit">/ ${esc(p.unit)}</span>`}</div></div></a></li>`).join('')}</ul>`;
   },

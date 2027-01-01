@@ -5,7 +5,9 @@ import { listShopProducts, CATEGORIES, categoryKeys, inGroups } from '../db.js';
 import { listPosts } from '../site.js';
 import { expireStaleOrders } from '../orders.js';
 import { fitInOneParcel } from '../delivery.js';
-import { getPageBySlug, getPageByKind, getVersion, redirectFor, siteFrame, lookOf, lookCss } from '../pages.js';
+import { getPageBySlug, getPageByKind, getVersion, redirectFor, siteFrame, lookOf, lookCss, pageUrl } from '../pages.js';
+import { productPath, categoryPath, categoryDescription, firstPhoto, homeData, sitemap } from '../search.js';
+import { SITE } from '../util.js';
 import { renderDoc, hasType, textOf, eachBlock } from '../../public/js/blocks.js';
 
 /** The menu, footer, logo and colours around every public page. */
@@ -18,7 +20,7 @@ export const lookLocals = (settings) => { const look = lookOf(settings); return 
 
 const renderView = (res, view, locals) => new Promise((ok, no) => res.app.render(view, { ...res.app.locals, ...res.locals, ...locals }, (err, html) => (err ? no(err) : ok(html))));
 
-const forCards = (p) => ({ id: p.id, name: p.name, unit: p.unit, price: p.price_paise, stock: p.stock, enquire: !!p.enquire_only, category: p.category, image: p.image || '' });
+const forCards = (p) => ({ id: p.id, name: p.name, unit: p.unit, price: p.price_paise, stock: p.stock, enquire: !!p.enquire_only, category: p.category, image: p.image || '', url: productPath(p) });
 
 /** What the blocks on a page need to draw themselves: products, journal entries, the shop. */
 export async function blockContext(req, res, doc, { edit = false } = {}) {
@@ -34,6 +36,7 @@ export async function blockContext(req, res, doc, { edit = false } = {}) {
       .map((c) => ({ ...c, products: all.filter((p) => p.category === c.key) }))
       .filter((g) => g.products.length)
       .map((g) => ({ ...g, parts: inGroups(g, g.products), fit: g.parcelLine ? fitInOneParcel(g.products, req.settings) : 0 }));
+    ctx.section = cat && groups[0];
     ctx.slots = { shop: await renderView(res, 'partials/shop-list', { groups, present, cat, here: edit ? '/shop' : req.originalUrl }) };
   }
   return ctx;
@@ -61,9 +64,16 @@ export async function sendPage(req, res, next, page) {
   }
   if (!doc) return next();
   const ctx = await blockContext(req, res, doc);
+  const home = page.kind === 'home';
+  const section = ctx.section; // the shop, showing one section
   res.render('page', {
-    title: page.kind === 'home' ? null : page.title,
-    description: page.description || (page.kind === 'home' ? null : firstWords(doc)),
+    title: home ? null : section ? section.title : page.title,
+    tagline: home ? 'home-grown seeds, farm foods and handmade crochet' : null,
+    description: section ? categoryDescription(section, section.products)
+      : page.description || (home ? 'A family-run natural farm in Maharashtra, India. Seeds for home gardens, farm-made powders, flours and dried foods, and handmade crochet, delivered within India.' : firstWords(doc)),
+    canonical: note ? null : section ? categoryPath(section) : pageUrl(page),
+    photo: section?.products.find((p) => p.image)?.image || firstPhoto(doc),
+    data: home ? homeData(req.settings.contact_email) : null,
     page, note,
     writeEntry: isAdmin && page.kind === 'journal',
     body: renderDoc(doc, ctx),
@@ -71,6 +81,8 @@ export async function sendPage(req, res, next, page) {
 }
 
 const r = Router();
+r.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`));
+r.get('/sitemap.xml', async (req, res) => res.type('application/xml').send(await sitemap()));
 r.get('/', async (req, res, next) => sendPage(req, res, next, await getPageByKind('home')));
 r.get('/home', (req, res) => res.redirect(301, '/'));
 r.get('/:slug', async (req, res, next) => {
