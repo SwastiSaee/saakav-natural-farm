@@ -4,6 +4,7 @@ import { Router } from 'express';
 import { listShopProducts, CATEGORIES, categoryKeys, inGroups } from '../db.js';
 import { listPosts } from '../site.js';
 import { expireStaleOrders } from '../orders.js';
+import { listReviews } from '../reviews.js';
 import { fitInOneParcel } from '../delivery.js';
 import { getPageBySlug, getPageByKind, getVersion, redirectFor, siteFrame, lookOf, lookCss, pageUrl } from '../pages.js';
 import { productPath, categoryPath, categoryDescription, firstPhoto, homeData, sitemap } from '../search.js';
@@ -28,6 +29,7 @@ export async function blockContext(req, res, doc, { edit = false } = {}) {
   if (edit || hasType(doc, 'products', 'shop')) await expireStaleOrders();
   if (edit || hasType(doc, 'products')) ctx.products = (await listShopProducts()).map(forCards);
   if (edit || hasType(doc, 'journal', 'entries')) ctx.posts = await listPosts();
+  if (edit || hasType(doc, 'reviews')) ctx.reviews = await listReviews({ shown: true });
   if (hasType(doc, 'shop')) {
     const cat = categoryKeys.includes(req.query.c) ? req.query.c : null;
     const all = await listShopProducts();

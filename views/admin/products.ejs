@@ -1,34 +1,71 @@
 <%- include('../partials/head') %>
+<link rel="stylesheet" href="/js/editor/editor.css">
 <div class="page-head">
   <h1>Products &amp; stock</h1>
-  <a class="btn btn-primary" href="/admin/products/new">Add product</a>
+  <a class="btn" href="/admin/products/new">Add product</a>
 </div>
-<p class="muted">Type the number you have and press <strong>Set</strong>. At 0 a product shows "Out of stock" and stops taking orders. As soon as you set it above 0, orders start again.</p>
-<table class="table products-table">
-  <thead><tr><th>Product</th><th class="num">Price</th><th>Stock</th><th>In shop</th><th></th></tr></thead>
-  <tbody>
-  <% products.forEach(p => { %>
-    <tr class="<%= p.active ? '' : 'row-muted' %>">
-      <td>
-        <a href="/admin/products/<%= p.id %>"><strong><%= p.name %></strong></a>
-        <div class="muted small-text"><% const sec = CATEGORIES.find(c => c.key === p.category), grp = sec?.groups?.find(g => g.key === p.subgroup); %><%= sec?.short %><% if (grp) { %> · <%= grp.label %><% } %> · <%= p.unit %><% if (p.name_local) { %> · <span lang="mr"><%= p.name_local %></span><% } %></div>
-      </td>
-      <td class="num"><%= p.enquire_only ? 'On request' : rupees(p.price_paise) %></td>
-      <td>
-        <form method="post" action="/admin/products/<%= p.id %>/stock" class="stock-form">
-          <input class="qty" type="number" name="stock" min="0" value="<%= p.stock %>" aria-label="Stock for <%= p.name %>">
-          <button class="btn btn-small">Set</button>
-          <% if (p.stock === 0) { %><span class="status status-cancelled">Out of stock</span><% } else if (p.stock <= 5) { %><span class="status status-awaiting_payment">Low</span><% } %>
-        </form>
-      </td>
-      <td>
-        <form method="post" action="/admin/products/<%= p.id %>/toggle" class="inline">
-          <%= p.active ? 'Showing' : 'Hidden' %> · <button class="linklike"><%= p.active ? 'Hide' : 'Show' %></button>
-        </form>
-      </td>
-      <td class="num"><a href="/admin/products/<%= p.id %>">Edit</a></td>
-    </tr>
-  <% }) %>
-  </tbody>
-</table>
+<p class="muted">Change as many products as you like, then press <strong>Save all</strong>. Tap a photo to change it. At stock 0 a product shows "Out of stock" and stops taking orders.</p>
+<noscript><p class="flash flash-error">This list needs JavaScript. Please switch it on in your browser.</p></noscript>
+
+<div class="pe-tools">
+  <label class="pe-tool">Show
+    <select id="pe-show">
+      <option value="">All products</option>
+      <option value="no-photo">Without a photo</option>
+      <option value="hidden">Hidden from the shop</option>
+      <% CATEGORIES.forEach(c => { if (!products.some(p => p.category === c.key)) return; %>
+        <option value="<%= c.key %>"><%= c.short %></option>
+        <% (c.groups || []).forEach(g => { if (!products.some(p => p.category === c.key && p.subgroup === g.key)) return; %><option value="<%= c.key %>/<%= g.key %>"><%= c.short %>: <%= g.label %></option><% }) %>
+      <% }) %>
+    </select>
+  </label>
+  <label class="pe-tool">Find <input type="search" id="pe-find" placeholder="Name"></label>
+  <button type="button" class="btn btn-primary" id="pe-photos">Add many photos</button>
+</div>
+<details class="pe-fill">
+  <summary>Set the same price, stock or size for many</summary>
+  <div class="pe-fill-row">
+    <label class="pe-tool">Set <select id="pe-fill-key"><option value="price">Price (₹)</option><option value="stock">Stock</option><option value="unit">Sold per</option><option value="weight_g">Weight in grams</option></select></label>
+    <label class="pe-tool">to <input id="pe-fill-value" autocomplete="off"></label>
+    <button type="button" class="btn" id="pe-fill-go">Fill in</button>
+  </div>
+</details>
+
+<ul class="pe-list" id="pe-list">
+<% products.forEach(p => { const v = p.typed; %>
+  <li class="pe-row" data-id="<%= p.id %>">
+    <button type="button" class="pe-photo" aria-label="Change the photo of <%= p.name %>"><% if (p.image) { %><img src="<%= p.image %>" alt="" loading="lazy"><% } else { %><span>Add photo</span><% } %></button>
+    <div class="pe-name">
+      <input data-k="name" value="<%= v.name %>" aria-label="Name" maxlength="120">
+      <input data-k="name_local" value="<%= v.name_local %>" aria-label="Marathi name of <%= p.name %>" placeholder="Marathi name" lang="mr" maxlength="120">
+    </div>
+    <label class="pe-f"><span>Price ₹</span><input data-k="price" value="<%= v.price %>" inputmode="decimal"></label>
+    <label class="pe-f"><span>Sold per</span><input data-k="unit" value="<%= v.unit %>" maxlength="40"></label>
+    <label class="pe-f"><span>Stock</span><input data-k="stock" value="<%= p.stock %>" inputmode="numeric"></label>
+    <label class="pe-tick"><input type="checkbox" data-k="active" <%= v.active ? 'checked' : '' %>> In shop</label>
+    <details class="pe-more">
+      <summary>More</summary>
+      <div class="pe-more-in">
+        <label class="pe-f"><span>Description</span><textarea data-k="description" rows="3" maxlength="1000"><%= v.description %></textarea></label>
+        <label class="pe-f"><span>Nutrition and recipes, or properties and uses</span><textarea data-k="details" rows="5" maxlength="4000"><%= v.details %></textarea></label>
+        <label class="pe-f"><span>Section</span><select data-k="category">
+          <% CATEGORIES.forEach(c => { (c.groups || []).forEach(g => { %><option value="<%= c.key %>/<%= g.key %>" <%= v.category === c.key + '/' + g.key ? 'selected' : '' %>><%= c.short %>: <%= g.label %></option><% }) %><option value="<%= c.key %>" <%= v.category === c.key ? 'selected' : '' %>><%= c.short %><%= c.groups ? ': Other' : '' %></option><% }) %>
+        </select></label>
+        <label class="pe-f"><span>Weight of one (g)</span><input data-k="weight_g" value="<%= v.weight_g %>" inputmode="numeric"></label>
+        <label class="pe-f"><span>Order in shop</span><input data-k="sort" value="<%= v.sort %>" inputmode="numeric"></label>
+        <label class="pe-tick"><input type="checkbox" data-k="enquire_only" <%= v.enquire_only ? 'checked' : '' %>> Price on request</label>
+        <p class="small-text"><a href="/admin/products/<%= p.id %>">Open this product by itself</a>, with its stock history</p>
+      </div>
+    </details>
+    <p class="error-text pe-error" role="alert" hidden></p>
+  </li>
+<% }) %>
+</ul>
+<p class="empty" id="pe-none" hidden>No products to show here.</p>
+
+<div class="pe-bar" id="pe-bar" hidden>
+  <span id="pe-count" role="status"></span>
+  <span><button type="button" class="linklike" id="pe-undo">Undo all</button> <button type="button" class="btn btn-primary" id="pe-save">Save all</button></span>
+</div>
+<script type="module" src="/js/editor/products.js"></script>
 <%- include('../partials/foot') %>

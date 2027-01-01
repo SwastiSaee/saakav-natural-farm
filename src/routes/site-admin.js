@@ -3,6 +3,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { saveImage, deleteImage } from '../images.js';
+import { saveProducts } from '../product-edit.js';
 import { CATEGORIES, getAdminById, getSettings } from '../db.js';
 import { nowSql } from '../dbclient.js';
 import { istDisplay } from '../util.js';
@@ -96,6 +97,9 @@ r.get('/page/:id/version/:vid', api(async (req) => {
 }));
 
 r.post('/look', api(async (req) => ({ look: await saveLook(req.body || {}) })));
+
+// ---------- many products at once ----------
+r.post('/products', api((req) => saveProducts(req.body?.rows, req.settings)));
 
 // ---------- photos ----------
 r.get('/media', api(async () => ({ media: await listMedia() })));

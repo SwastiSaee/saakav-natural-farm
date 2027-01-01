@@ -21,6 +21,8 @@ import { deliverySettings, productGrams, validRates, ZONES, SLABS } from '../del
 import { stateOf } from '../pincodes.js';
 import { listQuestions, countOpenQuestions, setAnswered, deleteQuestion } from '../questions.js';
 import { googleCode } from '../search.js';
+import { readProduct, asTyped } from '../product-edit.js';
+import { listReviews, readReview, addReview, updateReview, deleteReview } from '../reviews.js';
 import { mailReady, notifyTo, sendTest } from '../notify.js';
 
 const r = Router();
@@ -94,42 +96,8 @@ r.get('/', async (req, res) => {
 
 // ---------- products & stock ----------
 r.get('/products', async (req, res) => {
-  res.render('admin/products', { title: 'Products & stock', products: await listAllProducts() });
+  res.render('admin/products', { title: 'Products & stock', products: (await listAllProducts()).map((p) => ({ ...p, typed: asTyped(p) })) });
 });
-
-/** The form sends "seeds/greens": the section, and the group inside it when there is one. */
-function readSection(value) {
-  const [key, group] = String(value ?? '').split('/');
-  const category = CATEGORIES.find((c) => c.key === key) || CATEGORIES[0];
-  return { category: category.key, subgroup: category.groups?.some((g) => g.key === group) ? group : null };
-}
-
-function readProduct(body, settings) {
-  const weight = trimmed(body.weight_g, 20);
-  const p = {
-    name: trimmed(body.name, 120),
-    name_local: trimmed(body.name_local, 120),
-    description: trimmed(body.description, 1000),
-    details: trimmed(body.details, 4000).replace(/\r\n?/g, '\n'),
-    unit: trimmed(body.unit, 40),
-    price_paise: toPaise(body.price),
-    stock: Math.floor(Number(body.stock)),
-    active: !!body.active,
-    sort: Math.floor(Number(body.sort)) || 0,
-    ...readSection(body.category),
-    enquire_only: !!body.enquire_only,
-    weight_g: weight ? Number(weight) : null,
-  };
-  const errors = {};
-  if (!p.name) errors.name = 'Name is needed';
-  if (!p.unit) errors.unit = 'Say what one unit is, e.g. 50 g';
-  if (p.enquire_only && (String(body.price ?? '').trim() === '')) p.price_paise = 0;
-  else if (!Number.isFinite(p.price_paise) || p.price_paise <= 0) errors.price = 'Enter a price in rupees, or tick "Price on request"';
-  if (weight && !(Number.isInteger(p.weight_g) && p.weight_g > 0 && p.weight_g <= 100000)) errors.weight_g = 'Enter the weight in grams as a whole number, e.g. 250';
-  else if (deliverySettings(settings).byWeight && !p.enquire_only && !productGrams(p)) errors.weight_g = 'Enter the weight in grams: delivery is charged by weight';
-  if (body.stock !== undefined && (!Number.isInteger(p.stock) || p.stock < 0)) errors.stock = 'Stock must be 0 or more';
-  return { p, errors };
-}
 
 r.get('/products/new', async (req, res) => {
   res.render('admin/product-form', { title: 'Add product', product: { active: 1, unit: '50 g', category: req.query.c || 'processed' }, errors: {}, history: [] });
@@ -185,15 +153,6 @@ r.post('/products/:id/stock', async (req, res) => {
       : p.stock === 0 ? `${p.name} is back in stock (${n}) and taking orders again.` : `${p.name} stock set to ${n}.`);
   }
   res.redirect(safeNext(req.body.back, '/admin/products'));
-});
-
-r.post('/products/:id/toggle', async (req, res) => {
-  const p = await getProduct(Number(req.params.id));
-  if (p) {
-    await updateProduct(p.id, { ...p, active: !p.active, image: null });
-    req.flash('ok', p.active ? `${p.name} is hidden from the shop.` : `${p.name} is showing in the shop.`);
-  }
-  res.redirect('/admin/products');
 });
 
 // ---------- orders ----------
@@ -303,6 +262,29 @@ r.post('/questions/:id/delete', async (req, res) => {
   await deleteQuestion(Number(req.params.id));
   req.flash('ok', 'Question deleted.');
   res.redirect('/admin/questions');
+});
+
+// ---------- reviews ----------
+const showReviews = async (res, { typed = { shown: 1 }, error = null } = {}) =>
+  res.status(error ? 422 : 200).render('admin/reviews', { title: 'Reviews', reviews: await listReviews(), typed, error });
+r.get('/reviews', (req, res) => showReviews(res));
+r.post('/reviews', async (req, res) => {
+  const { v, error } = readReview(req.body);
+  if (error) return showReviews(res, { typed: v, error });
+  await addReview(v);
+  req.flash('ok', v.shown ? 'Review added. It is on the site now.' : 'Review added, but not shown on the site yet.');
+  res.redirect('/admin/reviews');
+});
+r.post('/reviews/:id', async (req, res) => {
+  const { v, error } = readReview(req.body);
+  if (error) req.flash('error', `Not saved. ${error}`);
+  else { await updateReview(Number(req.params.id), v); req.flash('ok', 'Review saved.'); }
+  res.redirect('/admin/reviews');
+});
+r.post('/reviews/:id/delete', async (req, res) => {
+  await deleteReview(Number(req.params.id));
+  req.flash('ok', 'Review deleted.');
+  res.redirect('/admin/reviews');
 });
 
 // ---------- settings ----------

@@ -36,9 +36,22 @@ To tell Google about the site (once):
 2. Choose **HTML tag**, copy the tag, paste it in Admin → Settings → Google Search, save, then press **Verify** at Google.
 3. Under **Sitemaps**, enter `sitemap.xml` and press **Submit**.
 
+## Changing many products at once
+
+**Products & stock** is one list where names, prices, sizes, stock, descriptions and sections can all be typed in, then saved together with **Save all**. Only what was changed is sent, so stock sold in the meantime is not put back.
+
+- **Add many photos**: choose or drag in as many as you like, pick the product for each one, then **Save all**. Photos named after a product ("black gram.jpg") are matched by themselves.
+- **Set the same price, stock or size for many**: fills in every product in the list. Use **Show** first to choose which ones.
+
+The page is `public/js/editor/products.js`; the checks and saving are in `src/product-edit.js`.
+
+## Reviews
+
+The farm types what customers have said in Admin → **Reviews**. They show as quotes in the **Customer reviews** block on the home page and the shop, the newest first. Nothing shows until there is a review. With **Edit this page**, the block can be moved, taken out or added to other pages.
+
 ## How stock works
 
-- The farm enters stock as a number on **Products & stock**, setting it to what they actually have.
+- The farm types stock as a number on **Products & stock**, setting it to what they actually have, and presses **Save all**.
 - When a customer goes to pay, their items are **held** for 15 minutes (`ORDER_HOLD_MINUTES`). If they don't pay in that time, the stock goes back automatically.
 - When a product reaches 0 it shows **Out of stock** and can't be ordered. When the farm sets a number above 0, it takes orders again.
 - Every change, whether set by hand, from an order, an unpaid order or a cancellation, is listed on the product's page.
@@ -114,6 +127,8 @@ This adds another admin or changes a password.
 | `src/visit-notes.js` | Directions, a map and places nearby on the Visit & contact page, put in once |
 | `src/text-fixes.js` | Small corrections to the wording of live pages, each made once |
 | `src/search.js` | Titles, descriptions, link previews and the page list for search engines |
+| `src/product-edit.js` | Checks and saves products, one or many at a time |
+| `src/reviews.js` | What customers have said about the farm |
 | `src/questions.js` | Questions sent with "Ask us" |
 | `src/notify.js` | Emails to the farm about orders and questions |
 | `src/pincodes.js` | Which state each pincode is in (from GeoNames, CC BY 4.0) |

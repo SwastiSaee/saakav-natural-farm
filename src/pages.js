@@ -11,7 +11,8 @@ import { addFoodNotes } from './food-notes.js';
 import { addSeedPackets } from './seed-packets.js';
 import { addVisitNotes } from './visit-notes.js';
 import { fixTexts } from './text-fixes.js';
-import { POSTGRES_QUESTIONS } from './schema.js';
+import { addReviewBlocks } from './reviews.js';
+import { POSTGRES_QUESTIONS, POSTGRES_REVIEWS } from './schema.js';
 import { TYPES, SECTION, ROW_VA, newId, makeBlock, makeCol, makeRow, makeSection, eachBlock, spotsOf } from '../public/js/blocks.js';
 
 export class PageError extends Error {
@@ -88,12 +89,12 @@ export const ensurePages = () => (ready ||= prepare().catch((e) => { ready = nul
 
 async function prepare() {
   if (usingPostgres) {
-    const { t, q } = await one("SELECT to_regclass('public.pages') AS t, to_regclass('public.questions') AS q");
-    if (!t || !q) {
+    const { t, q, r } = await one("SELECT to_regclass('public.pages') AS t, to_regclass('public.questions') AS q, to_regclass('public.reviews') AS r");
+    if (!t || !q || !r) {
       await tx(async () => {
         await run('SELECT pg_advisory_xact_lock(727001)');
         if (!t) await setupSchema();
-        else for (const sql of POSTGRES_QUESTIONS) await run(sql);
+        else for (const sql of [...POSTGRES_QUESTIONS, ...POSTGRES_REVIEWS]) await run(sql);
       });
     }
   }
@@ -103,6 +104,7 @@ async function prepare() {
   await addSeedPackets();
   await addVisitNotes(cleanDoc);
   await fixTexts(cleanDoc);
+  await addReviewBlocks(cleanDoc);
 }
 
 async function makeFirstPages() {

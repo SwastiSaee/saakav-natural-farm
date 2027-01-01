@@ -305,3 +305,59 @@ span.pg-name { cursor: default; }
 
 /* Room at the left edge for the section buttons, so they never sit on the text. */
 @media (min-width: 901px) { #page .sec-in { padding-inline: clamp(20px, calc(50px - (100% - 1080px) / 2), 50px); } }
+
+/* Farm admin: the products list, where many can be changed at once */
+.pe-tools, .pe-fill-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.pe-tool { display: grid; gap: 4px; font-size: .88rem; color: var(--muted); }
+.pe-tool :is(input, select) { min-width: 170px; }
+.pe-tools .btn { margin-left: auto; }
+.pe-fill { margin: 14px 0 18px; }
+.pe-fill summary, .pe-more summary { cursor: pointer; color: var(--leaf); font-size: .92rem; padding: 6px 0; }
+.pe-list { list-style: none; margin: 0 0 90px; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.pe-row { display: grid; grid-template-columns: 72px minmax(190px, 1fr) 112px 118px 78px 92px; gap: 6px 14px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.pe-row:last-child { border-bottom: 0; }
+.pe-row[hidden], .pe-bar[hidden] { display: none; }
+.pe-row.is-changed { background: #fbf6e6; }
+.pe-row.is-hidden .pe-photo, .pe-row.is-hidden .pe-name { opacity: .55; }
+.pe-row :is(input:not([type="checkbox"]), textarea, select) { width: 100%; padding: 7px 9px; }
+.pe-row .is-changed:is(input, textarea, select) { border-color: #b98a1b; }
+.pe-row .is-wrong { border-color: var(--red) !important; }
+.pe-row .is-low:not(.is-changed) { color: var(--red); font-weight: 600; }
+.pe-photo { width: 72px; height: 72px; padding: 0; border: 1px dashed var(--line-strong); border-radius: 8px; background: #f5f2ec; color: var(--muted); font: 500 .78rem/1.2 var(--sans); overflow: hidden; cursor: pointer; }
+.pe-photo img { width: 100%; height: 100%; object-fit: cover; }
+.pe-photo:hover { border-color: var(--ring); }
+.pe-photo.is-changed { border: 2px solid #b98a1b; }
+.pe-name { display: grid; gap: 4px; }
+.pe-name input { border-color: transparent; background: none; }
+.pe-name input:first-child { font-weight: 600; }
+.pe-name input:is(:hover, :focus, .is-changed, .is-wrong) { border-color: var(--line-strong); background: #fff; }
+.pe-f { display: grid; gap: 3px; }
+.pe-f > span { font-size: .76rem; color: var(--muted); }
+.pe-tick { display: flex; align-items: center; gap: 6px; font-size: .9rem; }
+.pe-more { grid-column: 2 / -1; }
+.pe-more summary { width: fit-content; padding: 0 9px 2px; }
+.pe-more-in { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px 14px; align-items: end; padding: 8px 0 6px; }
+.pe-more-in > :is(:nth-child(1), :nth-child(2), p) { grid-column: 1 / -1; margin: 0; }
+.pe-error { grid-column: 2 / -1; margin: 0; }
+.pe-bar { position: fixed; inset: auto 0 0 0; z-index: 40; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 22px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: #fffdf6; border-top: 1px solid var(--line-strong); box-shadow: 0 -4px 18px rgba(40, 36, 20, .1); }
+.pe-bar > span:last-child { display: flex; align-items: center; gap: 16px; }
+.pe-match { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.pe-match li { display: grid; gap: 8px; align-content: start; padding: 8px; border: 1px solid var(--line-strong); border-radius: 10px; }
+.pe-match li.is-done { border-color: var(--ring); background: var(--leaf-tint); }
+.pe-match img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+.pe-match select { width: 100%; padding: 8px; }
+@media (max-width: 760px) {
+  .pe-tool { flex: 1 1 140px; }
+  .pe-tool :is(input, select) { min-width: 0; width: 100%; }
+  .pe-tools .btn { margin: 0; width: 100%; }
+  .pe-row { grid-template-columns: 1fr 1.25fr .8fr; }
+  .pe-row > .pe-photo { grid-row: 1; width: 84px; height: 84px; }
+  .pe-name { grid-column: 2 / -1; margin-left: -6px; }
+  .pe-tick, .pe-more, .pe-error { grid-column: 1 / -1; }
+  .pe-more summary { padding-left: 0; }
+  .pe-more-in { grid-template-columns: 1fr 1fr; }
+  .pe-more-in .pe-f:nth-child(3) { grid-column: 1 / -1; }
+  .pe-match { grid-template-columns: 1fr; gap: 10px; }
+  .pe-match li { grid-template-columns: 92px 1fr; align-items: center; }
+  .pe-row :is(input, textarea, select), .pe-tool :is(input, select), .pe-match select { font-size: 16px; } /* smaller text makes iPhones zoom in */
+}
