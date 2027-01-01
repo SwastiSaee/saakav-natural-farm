@@ -14,11 +14,13 @@ import {
 import { tx } from '../dbclient.js';
 import { checkPasswordOrDummy, tooManyAttempts, recordFailure, clearFailures, safeNext } from '../auth.js';
 import {
-  toPaise, trimmed, validPincode, presetRange, istDayStartUtc, addDays, todayIst, istDisplay, csvEscape, STATUS_LABELS,
+  toPaise, trimmed, validPincode, validEmail, emailList, presetRange, istDayStartUtc, addDays, todayIst, istDisplay, csvEscape, STATUS_LABELS,
 } from '../util.js';
 import { paymentMode, isTestKey, webhookConfigured } from '../payments.js';
 import { deliverySettings, productGrams, validRates, ZONES, SLABS } from '../delivery.js';
 import { stateOf } from '../pincodes.js';
+import { listQuestions, countOpenQuestions, setAnswered, deleteQuestion } from '../questions.js';
+import { mailReady, notifyTo, sendTest } from '../notify.js';
 
 const r = Router();
 
@@ -80,6 +82,7 @@ r.get('/', async (req, res) => {
   res.render('admin/dashboard', {
     title: 'Overview',
     counts: await dashboardCounts(),
+    openQuestions: await countOpenQuestions(),
     lowStock: products.filter((p) => p.stock <= 5).sort((a, b) => a.stock - b.stock),
     recent: (await findOrders({ status: 'all', limit: 8 })).filter((o) => o.status !== 'awaiting_payment' && o.status !== 'expired'),
     monthTotal: monthOrders.reduce((s, o) => s + o.total_paise, 0),
@@ -289,17 +292,30 @@ r.get('/reports.csv', async (req, res) => {
   res.send(csv);
 });
 
+// ---------- questions from "Ask us" ----------
+r.get('/questions', async (req, res) => res.render('admin/questions', { title: 'Questions', questions: await listQuestions() }));
+r.post('/questions/:id', async (req, res) => {
+  await setAnswered(Number(req.params.id), !!req.body.answered);
+  res.redirect('/admin/questions');
+});
+r.post('/questions/:id/delete', async (req, res) => {
+  await deleteQuestion(Number(req.params.id));
+  req.flash('ok', 'Question deleted.');
+  res.redirect('/admin/questions');
+});
+
 // ---------- settings ----------
 async function showSettings(res, { delivery, errors = [] } = {}) {
   const d = deliverySettings(await getSettings());
   res.status(errors.length ? 422 : 200).render('admin/settings', {
-    title: 'Settings', ZONES, SLABS, errors,
+    title: 'Settings', ZONES, SLABS, errors, mailReady, notifyTo: notifyTo(await getSettings()),
     // What was just typed, when something in it needs correcting; otherwise what is saved.
     d: delivery || { ...d, flat: d.flat / 100, freeAbove: d.freeAbove / 100 },
     farmState: d.from ? stateOf(d.from) : null,
     s: {
       notice: await getSetting('shop_notice'),
       email: await getSetting('contact_email'),
+      notify: await getSetting('notify_email'),
       fssai: await getSetting('fssai_no'),
     },
   });
@@ -350,6 +366,12 @@ r.post('/settings', async (req, res) => {
   await setSetting('shop_notice', trimmed(req.body.notice, 300));
   const email = trimmed(req.body.email, 200);
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) await setSetting('contact_email', email);
+  const notify = emailList(trimmed(req.body.notify, 500));
+  if (notify.length > 5 || !notify.every(validEmail)) {
+    req.flash('error', 'Please check the addresses for new orders and questions: up to 5, with a comma between them.');
+    return res.redirect('/admin/settings');
+  }
+  await setSetting('notify_email', notify.join(', '));
   const fssai = String(req.body.fssai || '').replace(/\D/g, '');
   if (fssai && fssai.length !== 14) {
     req.flash('error', 'The FSSAI number has 14 digits. Please check it; the other settings were saved.');
@@ -357,6 +379,13 @@ r.post('/settings', async (req, res) => {
   }
   await setSetting('fssai_no', fssai);
   req.flash('ok', 'Settings saved.');
+  res.redirect('/admin/settings');
+});
+
+r.post('/settings/test-email', async (req, res) => {
+  const problem = await sendTest();
+  if (problem) req.flash('error', problem);
+  else req.flash('ok', `Test email sent to ${notifyTo(req.settings).join(', ')}. Look in Spam too.`);
   res.redirect('/admin/settings');
 });
 

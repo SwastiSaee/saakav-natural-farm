@@ -1,0 +1,20 @@
+<%- include('../partials/head') %>
+<h1>Questions</h1>
+<p class="muted">Sent by customers with the "Ask us" button. Answer them by phone, WhatsApp or email, then mark them as answered.</p>
+<% if (!questions.length) { %><p class="empty">No questions yet.</p><% } %>
+<% questions.forEach(q => { %>
+  <article class="card question <%= q.answered_at ? 'is-answered' : '' %>" id="q<%= q.id %>">
+    <div class="card-head"><h2><%= q.product_name %></h2><span class="status status-<%= q.answered_at ? 'delivered' : 'paid' %>"><%= q.answered_at ? 'Answered' : 'To answer' %></span></div>
+    <p class="question-text"><%= q.message %></p>
+    <p class="small-text"><strong><%= q.name %></strong> · <%= istDisplay(q.created_at) %></p>
+    <p class="question-reach">
+      <% if (q.phone) { %><a class="btn btn-small" href="https://wa.me/91<%= q.phone %>" target="_blank" rel="noopener">WhatsApp</a> <a class="btn btn-small" href="tel:+91<%= q.phone %>">Call <%= q.phone %></a><% } %>
+      <% if (q.email) { %><a class="btn btn-small" href="mailto:<%= q.email %>?subject=<%= encodeURIComponent('Your question about ' + q.product_name) %>">Email <%= q.email %></a><% } %>
+    </p>
+    <div class="question-actions">
+      <form method="post" action="/admin/questions/<%= q.id %>"><input type="hidden" name="answered" value="<%= q.answered_at ? '' : '1' %>"><button class="btn btn-small <%= q.answered_at ? '' : 'btn-primary' %>"><%= q.answered_at ? 'Mark as not answered' : 'Mark as answered' %></button></form>
+      <form method="post" action="/admin/questions/<%= q.id %>/delete" onsubmit="return confirm('Delete this question? This cannot be undone.')"><button class="linklike">Delete</button></form>
+    </div>
+  </article>
+<% }) %>
+<%- include('../partials/foot') %>

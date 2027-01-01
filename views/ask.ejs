@@ -1,0 +1,37 @@
+<%- include('partials/head') %>
+<section class="narrow">
+  <p class="small-text"><a href="<%= back %>">← Back to the shop</a></p>
+  <h1>Ask about <%= product.name %></h1>
+  <% if (product.image) { %><img class="ask-photo" src="<%= product.image %>" alt="<%= product.name %>"><% } %>
+  <p>Tell us what you would like, and we will write back with the price and when it can be ready.</p>
+  <form method="post" action="/ask/<%= product.id %>" class="card form" novalidate>
+    <% if (errors.form) { %><div class="flash flash-error" role="alert"><%= errors.form %> You can also write to us at <a href="mailto:<%= contactEmail %>"><%= contactEmail %></a>.</div><% } %>
+    <div class="field <%= errors.message ? 'has-error' : '' %>">
+      <label for="a-message">Your question</label>
+      <textarea id="a-message" name="message" rows="5" maxlength="1000" placeholder="e.g. the colour and size you would like, how many, and when you need it" required><%= form.message || '' %></textarea>
+      <% if (errors.message) { %><div class="error-text"><%= errors.message %></div><% } %>
+    </div>
+    <div class="field <%= errors.name ? 'has-error' : '' %>">
+      <label for="a-name">Your name</label>
+      <input id="a-name" name="name" maxlength="100" autocomplete="name" value="<%= form.name || '' %>" required>
+      <% if (errors.name) { %><div class="error-text"><%= errors.name %></div><% } %>
+    </div>
+    <p class="small-text muted">How can we reach you? Fill in at least one.</p>
+    <div class="row-2">
+      <div class="field <%= errors.phone ? 'has-error' : '' %>">
+        <label for="a-phone">Mobile number</label>
+        <input id="a-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number" value="<%= form.phone || '' %>">
+        <% if (errors.phone) { %><div class="error-text"><%= errors.phone %></div><% } %>
+      </div>
+      <div class="field <%= errors.email ? 'has-error' : '' %>">
+        <label for="a-email">Email</label>
+        <input id="a-email" name="email" type="email" maxlength="200" autocomplete="email" value="<%= form.email || '' %>">
+        <% if (errors.email) { %><div class="error-text"><%= errors.email %></div><% } %>
+      </div>
+    </div>
+    <div class="ask-trap" aria-hidden="true"><label for="a-empty">Leave this empty</label><input id="a-empty" name="leave_empty" tabindex="-1" autocomplete="off"></div>
+    <button class="btn btn-primary btn-wide">Send</button>
+    <p class="muted small-text agree-note">We use these details only to answer you. See our <a href="/privacy">privacy</a> page.</p>
+  </form>
+</section>
+<%- include('partials/foot') %>

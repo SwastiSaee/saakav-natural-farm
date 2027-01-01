@@ -13,13 +13,17 @@ import { eachBlock, makeBlock, makeCol, makeRow, makeSection, hasType } from '..
 
 const place = (name, search, km, about) => `<li><strong><a href="https://www.google.com/maps/search/?api=1&amp;query=${search.replace(/ /g, '+')}">${name}</a> (${km} km):</strong> ${about}</li>`;
 
+export const BY_BUS = '<li><strong>By bus:</strong> come to the Vita or Palus bus stand, and we can pick you up from there. Buses run between Pune and Vita every day.</li>';
+export const BY_TRAIN = '<li><strong>By train:</strong> the closest station is Kirloskarvadi, about 15 km away, and we can pick you up from there. Not every train stops there, so check before you book.</li>';
+export const PICK_UP = '<li><strong>Picking you up:</strong> local taxis are hard to find, so please tell us a day or two before you come. We can meet you at Vita bus stand, Palus bus stand or Kirloskarvadi station.</li>';
+
 const REACH = `<h2>How to reach us</h2>
 <p>We are in Alsand, Maharashtra, about 12 km from Vita. Look for “Sakav Natural Farm” on Google Maps. Please write to us before you come, so that we are home to welcome you.</p>
 <ul>
 <li><strong>By car:</strong> come to Vita first, then on to Alsand. Pune to Vita is about 180 km, or 3 to 4 hours.</li>
-<li><strong>By bus:</strong> buses run between Pune and Vita every day. From Vita, take a local bus or a taxi to Alsand.</li>
-<li><strong>By train:</strong> the closest stations are Kirloskarvadi (about 15 km) and Takari (about 17 km). Not every train stops there, so check before you book.</li>
-<li><strong>Need a lift?</strong> If you are coming by bus or train, tell us a day or two before. We can pick you up from somewhere close by.</li>
+${BY_BUS}
+${BY_TRAIN}
+${PICK_UP}
 </ul>`;
 
 const NEARBY = `<h2>Places to see nearby</h2>

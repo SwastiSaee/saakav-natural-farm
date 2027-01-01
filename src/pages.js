@@ -10,6 +10,8 @@ import { addOldSitePhotos } from './old-site-photos.js';
 import { addFoodNotes } from './food-notes.js';
 import { addSeedPackets } from './seed-packets.js';
 import { addVisitNotes } from './visit-notes.js';
+import { fixTexts } from './text-fixes.js';
+import { POSTGRES_QUESTIONS } from './schema.js';
 import { TYPES, SECTION, ROW_VA, newId, makeBlock, makeCol, makeRow, makeSection, eachBlock, spotsOf } from '../public/js/blocks.js';
 
 export class PageError extends Error {
@@ -86,14 +88,21 @@ export const ensurePages = () => (ready ||= prepare().catch((e) => { ready = nul
 
 async function prepare() {
   if (usingPostgres) {
-    const { t } = await one("SELECT to_regclass('public.pages') AS t");
-    if (!t) await tx(async () => { await run('SELECT pg_advisory_xact_lock(727001)'); await setupSchema(); });
+    const { t, q } = await one("SELECT to_regclass('public.pages') AS t, to_regclass('public.questions') AS q");
+    if (!t || !q) {
+      await tx(async () => {
+        await run('SELECT pg_advisory_xact_lock(727001)');
+        if (!t) await setupSchema();
+        else for (const sql of POSTGRES_QUESTIONS) await run(sql);
+      });
+    }
   }
   await makeFirstPages();
   await addOldSitePhotos(cleanDoc);
   await addFoodNotes();
   await addSeedPackets();
   await addVisitNotes(cleanDoc);
+  await fixTexts(cleanDoc);
 }
 
 async function makeFirstPages() {
@@ -200,7 +209,7 @@ const withoutPage = (menu, id) => menu.flatMap((m) => {
 
 // ---------- web addresses ----------
 const RESERVED = new Set(['home', 'footer', 'shop', 'journal', 'cart', 'checkout', 'pay', 'order', 'orders', 'account', 'admin', 'webhooks',
-  'photos', 'uploads', 'images', 'js', 'css', 'api', 'index', 'login', 'logout', 'robots', 'sitemap', 'favicon', 'shipping', 'refunds', 'privacy', 'terms']);
+  'photos', 'uploads', 'images', 'js', 'css', 'api', 'index', 'login', 'logout', 'ask', 'robots', 'sitemap', 'favicon', 'shipping', 'refunds', 'privacy', 'terms']);
 
 async function slugProblem(slug, exceptId = 0) {
   if (RESERVED.has(slug)) return 'That address is used by another part of the site.';

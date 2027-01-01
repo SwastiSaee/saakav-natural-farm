@@ -10,6 +10,9 @@
   <a class="stat" href="/admin/orders?status=open"><span class="stat-num"><%= counts.to_pack || 0 %></span><span class="stat-label">New orders to pack</span></a>
   <a class="stat" href="/admin/orders?status=open"><span class="stat-num"><%= counts.to_dispatch || 0 %></span><span class="stat-label">Packed, to dispatch</span></a>
   <a class="stat" href="/admin/reports"><span class="stat-num"><%= rupees(monthTotal) %></span><span class="stat-label">Sales this month (<%= monthCount %> order<%= monthCount === 1 ? "" : "s" %>)</span></a>
+  <% if (openQuestions) { %>
+    <a class="stat" href="/admin/questions"><span class="stat-num"><%= openQuestions %></span><span class="stat-label">Question<%= openQuestions === 1 ? '' : 's' %> to answer</span></a>
+  <% } %>
   <% if (counts.refund_due) { %>
     <a class="stat stat-warn" href="/admin/orders?status=refund_due"><span class="stat-num"><%= counts.refund_due %></span><span class="stat-label">Refunds due</span></a>
   <% } %>

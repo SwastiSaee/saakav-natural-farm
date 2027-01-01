@@ -67,6 +67,8 @@ export const cleanPhone = (s) => {
 };
 export const validPincode = (s) => /^[1-9]\d{5}$/.test(String(s || '').trim());
 export const validEmail = (s) => !s || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+/** 'a@b.in, c@d.in' -> ['a@b.in', 'c@d.in'] */
+export const emailList = (s) => String(s || '').split(/[\s,;]+/).filter(Boolean);
 export const trimmed = (s, max = 500) => String(s ?? '').trim().slice(0, max);
 
 export const STATUS_LABELS = {
